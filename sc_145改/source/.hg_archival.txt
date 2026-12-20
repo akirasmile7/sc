@@ -1,6 +1,0 @@
-repo: 0525344a374310dea1395c59979a5ae728dbaf34
-node: f4541e27c4799bdd1a0f50c171d6278b3528da39
-branch: out
-latesttag: null
-latesttagdistance: 64
-changessincelatesttag: 67
