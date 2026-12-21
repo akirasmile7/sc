@@ -5,6 +5,8 @@ const $$ = (sel) => document.querySelectorAll(sel);
 
 let currentJob = null;
 let pollTimer = null;
+let elapsedTimer = null;
+let startedMs = 0;
 
 // ---- モード切替で該当グループだけ表示 ----
 function currentMode() {
@@ -17,15 +19,14 @@ function applyMode() {
     const modes = (g.dataset.modes || '').split(/\s+/);
     g.hidden = !modes.includes(mode);
   });
-  const needsCard = mode === 'rtest';
-  $('#cardNote').hidden = !needsCard;
+  $('#cardNote').hidden = mode !== 'rtest';
   updatePreview();
 }
 
-// ---- 入力からプレビュー用 argv を組み立て（表示専用。実検証はサーバ側） ----
+// ---- 入力からデータ収集 ----
 function collectForm() {
   const data = { mode: currentMode() };
-  $$('#modes ~ * [name], .panel [name]').forEach((el) => {
+  $$('.panel [name]').forEach((el) => {
     if (el.name === 'mode') return;
     if (el.type === 'checkbox') data[el.name] = el.checked ? 1 : 0;
     else data[el.name] = el.value.trim();
@@ -37,7 +38,6 @@ function previewArgv(d) {
   const a = [];
   const push = (...xs) => a.push(...xs);
   const flagMap = { one_round: '-1', skip_bruteforce: '-l', early_bad_fp: '-e', cut_filter: '-f', gnuplot: '-g' };
-
   const rtestOpts = () => {
     if (d.C) push('-C', d.C);
     if (d.C !== '0' && d.w) push('-w', d.w);
@@ -50,7 +50,6 @@ function previewArgv(d) {
     if (d.v) push('-v', d.v);
     for (const k in flagMap) if (d[k]) push(flagMap[k]);
   };
-
   switch (d.mode) {
     case 'rtest':
       rtestOpts();
@@ -75,48 +74,179 @@ function previewArgv(d) {
   }
   return a;
 }
-
 function updatePreview() {
-  const argv = previewArgv(collectForm());
-  $('#preview').textContent = 'sc.exe ' + argv.join(' ');
+  $('#preview').textContent = 'sc.exe ' + previewArgv(collectForm()).join(' ');
 }
 
-// ---- 端末風に \r を処理して表示 ----
+// ---- 端末風に \r を処理 ----
+// 通常行は CRLF（行末に \r）なので先に行末 \r を落とす。
+// 残った行中の \r は進捗バーの上書き（キャリッジリターン）なので最後の \r 以降を採用。
 function renderConsole(text) {
   return text.split('\n').map((line) => {
+    line = line.replace(/\r+$/, '');
     const i = line.lastIndexOf('\r');
     return i >= 0 ? line.slice(i + 1) : line;
   }).join('\n');
 }
 
+// ---- 状態バナー ----
+const STATE_LABEL = {
+  idle: '待機中', starting: '起動しています…', running: '実行中',
+  finishing: '仕上げ中…', done: '完了', error: '失敗', stopped: '停止しました', unknown: '状態不明',
+};
+function setBanner(state, meta) {
+  const bar = $('#statusBar');
+  const cls = ['running', 'starting', 'finishing'].includes(state) ? 'running'
+    : state === 'done' ? 'done'
+    : state === 'error' ? 'error'
+    : state === 'stopped' ? 'stopped'
+    : 'idle';
+  bar.className = 'statusBar state-' + cls;
+  $('#statusText').textContent = STATE_LABEL[state] || state;
+  if (meta !== undefined) $('#statusMeta').textContent = meta;
+}
+function startElapsed() {
+  startedMs = Date.now();
+  stopElapsed();
+  elapsedTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - startedMs) / 1000);
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    const pid = currentPid ? ' · PID ' + currentPid : '';
+    $('#statusMeta').textContent = '経過 ' + mm + ':' + ss + pid;
+  }, 1000);
+}
+function stopElapsed() { if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; } }
+let currentPid = null;
+
+// ---- 進捗（"12/39 [####] n" を拾う） ----
+function updateProgress(stdoutRaw) {
+  const wrap = $('#progressWrap');
+  // \r 区切りの最後の進捗トークンを探す
+  const flat = stdoutRaw.replace(/\r/g, '\n');
+  const lines = flat.split('\n');
+  let last = null;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const m = lines[i].match(/(\d+)\s*\/\s*(\d+)\s*\[/);
+    if (m) { last = m; break; }
+  }
+  if (!last) { wrap.hidden = true; return; }
+  const cur = +last[1], total = +last[2];
+  wrap.hidden = false;
+  $('#progressLabel').textContent = 'フィンガープリント進捗';
+  $('#progressCount').textContent = cur + ' / ' + total;
+  $('#progressFill').style.width = total ? Math.round((cur / total) * 100) + '%' : '0%';
+}
+
+// ---- 結果抽出 ----
+function extractResult(stdout, stderr, exitCode, state) {
+  const text = renderConsole(stdout);
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const out = { headline: '', headlineBig: '', rows: [], isError: false };
+
+  const reversed = lines.filter((l) => /^reversed:/i.test(l)).pop();
+  const subkeyLine = lines.filter((l) => /^subkey:/i.test(l)).pop();
+  const proto = lines.filter((l) => /^protocol:/i.test(l)).pop();
+  const keyScheds = lines.filter((l) => /^subkey\d:/i.test(l));          // -K
+  const extractions = lines.filter((l) => /\s->\s/.test(l));             // fp -> subkey
+  const invalid = lines.some((l) => /invalid key/i.test(l));
+  const candidates = lines.filter((l) => /candidates/i.test(l));
+
+  // 見出し: 復元鍵を最優先
+  if (reversed) {
+    out.headline = '復元された鍵';
+    out.headlineBig = reversed.replace(/^reversed:\s*/i, '');
+  } else if (keyScheds.length) {
+    out.headline = '鍵スケジュール結果';
+  } else if (subkeyLine) {
+    out.headline = '抽出されたサブキー';
+    out.headlineBig = subkeyLine.replace(/^subkey:\s*/i, '');
+  } else if (extractions.length) {
+    out.headline = 'サブキー抽出結果';
+  }
+
+  if (subkeyLine) out.rows.push(['サブキー', subkeyLine.replace(/^subkey:\s*/i, '')]);
+  if (proto) out.rows.push(['プロトコル', proto.replace(/^protocol:\s*/i, '')]);
+  extractions.forEach((l) => out.rows.push(['抽出', l]));
+  keyScheds.forEach((l) => out.rows.push([l.split(':')[0], l.split(':').slice(1).join(':').trim()]));
+  candidates.forEach((l) => out.rows.push(['候補', l]));
+  if (invalid) { out.rows.push(['注意', 'invalid key（鍵が不正）']); out.isError = true; }
+
+  // エラー終了・stderr
+  if (state === 'error' || (exitCode && exitCode !== '0' && exitCode !== 0 && exitCode !== null)) {
+    out.isError = true;
+    if (!out.headline) {
+      out.headline = '失敗しました';
+      out.headlineBig = '終了コード ' + (exitCode ?? '不明');
+    }
+  }
+  const errText = renderConsole(stderr || '').trim();
+  if (errText) {
+    out.isError = out.isError || !out.headline;
+    out.rows.push(['エラー出力', errText.split('\n').slice(-3).join(' / ')]);
+  }
+
+  // 何も拾えなかったが正常終了
+  if (!out.headline) {
+    out.headline = state === 'done' ? '完了しました' : '結果';
+    if (exitCode === '0' || exitCode === 0) out.headlineBig = '終了コード 0（正常）';
+  }
+  return out;
+}
+
+function renderResult(j) {
+  const panel = $('#resultPanel');
+  const r = extractResult(j.stdout || '', j.stderr || '', j.exitCode, j.state);
+  panel.hidden = false;
+  panel.classList.toggle('is-error', r.isError);
+  const head = $('#resultHeadline');
+  head.innerHTML = '';
+  head.append(document.createTextNode(r.headline));
+  if (r.headlineBig) {
+    const b = document.createElement('span'); b.className = 'big'; b.textContent = r.headlineBig;
+    head.append(b);
+  }
+  const ul = $('#resultLines'); ul.innerHTML = '';
+  for (const [k, v] of r.rows) {
+    const li = document.createElement('li');
+    const ks = document.createElement('span'); ks.className = 'rl-key'; ks.textContent = k;
+    const vs = document.createElement('span'); vs.className = 'rl-val'; vs.textContent = v;
+    li.append(ks, vs); ul.append(li);
+  }
+  renderProduced(j.produced || []);
+}
+
 // ---- 実行 ----
 async function run() {
   $('#formError').hidden = true;
-  $('#stdout').textContent = '';
-  $('#stderr').textContent = '';
+  $('#resultPanel').hidden = true;
+  $('#stdout').textContent = '出力待ち…';
+  $('#stderr').textContent = ''; $('#stderr').hidden = true; $('#stderrHead').hidden = true;
   $('#produced').innerHTML = '<li class="empty">まだありません。</li>';
+  $('#progressWrap').hidden = true;
+  currentPid = null;
 
-  const body = collectForm();
-  setBusy(true, '起動中…');
+  setBusy(true);
+  setBanner('starting', '起動しています…');
+  startElapsed();
+
   try {
     const res = await fetch('run.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(collectForm()),
     });
     const j = await res.json();
     if (!res.ok || !j.ok) {
       showError(j.error || ('HTTP ' + res.status));
-      setBusy(false, '');
+      stopElapsed(); setBanner('error', ''); setBusy(false);
+      $('#resultPanel').hidden = true;
       return;
     }
     currentJob = j.jobId;
-    $('#runState').textContent = '実行中（' + j.startedAt + ' 開始）';
-    $('#runState').className = 'state running';
     startPolling();
   } catch (e) {
     showError('通信に失敗しました: ' + e);
-    setBusy(false, '');
+    stopElapsed(); setBanner('error', ''); setBusy(false);
   }
 }
 
@@ -127,39 +257,46 @@ function startPolling() {
     try {
       const res = await fetch('poll.php?job=' + encodeURIComponent(currentJob));
       const j = await res.json();
-      if (!j.ok) { showError(j.error || 'poll 失敗'); return; }
-      updateFromPoll(j);
+      if (!j.ok) return;
+      updateLive(j);
       if (j.state === 'done' || j.state === 'error' || j.state === 'unknown') {
         stopPolling();
+        // 最終状態を確実に反映するためもう一度だけ取得
+        try {
+          const r2 = await fetch('poll.php?job=' + encodeURIComponent(currentJob));
+          const j2 = await r2.json();
+          if (j2.ok) { updateLive(j2); finishRun(j2); return; }
+        } catch (e) {}
         finishRun(j);
       }
-    } catch (e) {
-      // 一時的な失敗は無視して継続
-    }
+    } catch (e) { /* 一時失敗は無視 */ }
   };
   tick();
   pollTimer = setInterval(tick, 1200);
 }
 function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
 
-function updateFromPoll(j) {
+function updateLive(j) {
+  currentPid = j.pid ?? currentPid;
   const out = $('#stdout'), err = $('#stderr');
   const atBottom = (el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
-  const wasOut = atBottom(out), wasErr = atBottom(err);
-  out.textContent = renderConsole(j.stdout || '');
-  err.textContent = renderConsole(j.stderr || '');
+  const wasOut = atBottom(out);
+  out.textContent = renderConsole(j.stdout || '') || '出力待ち…';
   if (wasOut) out.scrollTop = out.scrollHeight;
-  if (wasErr) err.scrollTop = err.scrollHeight;
-  renderProduced(j.produced || []);
 
-  const label = {
-    starting: '起動準備中…', running: '実行中…', finishing: '終了処理中…',
-    done: '完了', error: 'エラー', unknown: '状態不明',
-  }[j.state] || j.state;
-  if (j.state === 'running' || j.state === 'starting' || j.state === 'finishing') {
-    $('#runState').textContent = label + '（PID ' + (j.pid ?? '—') + '）';
-    $('#runState').className = 'state running';
+  const errText = renderConsole(j.stderr || '');
+  if (errText.trim()) {
+    err.hidden = false; $('#stderrHead').hidden = false;
+    err.textContent = errText; err.scrollTop = err.scrollHeight;
+    $('#logDetails').open = true; // エラーがあればログを自動で開く
   }
+
+  updateProgress(j.stdout || '');
+
+  if (j.state === 'running' || j.state === 'starting') setBanner('running');
+  else if (j.state === 'finishing') setBanner('finishing');
+
+  renderProduced(j.produced || []);
 }
 
 function renderProduced(list) {
@@ -168,19 +305,14 @@ function renderProduced(list) {
   ul.innerHTML = '';
   for (const f of list) {
     const li = document.createElement('li');
-    const name = document.createElement('span');
-    name.className = 'fname'; name.textContent = f.rel;
-    const tag = document.createElement('span');
-    tag.className = 'ftag'; tag.textContent = f.ext.toUpperCase();
-    const meta = document.createElement('span');
-    meta.className = 'fmeta'; meta.textContent = fmtSize(f.size) + ' · ' + f.mtime;
+    const tag = document.createElement('span'); tag.className = 'ftag'; tag.textContent = f.ext.toUpperCase();
+    const name = document.createElement('span'); name.className = 'fname'; name.textContent = f.rel;
+    const meta = document.createElement('span'); meta.className = 'fmeta'; meta.textContent = fmtSize(f.size) + ' · ' + f.mtime;
     li.append(tag, name, meta);
     if (f.ext === 'dat') {
       const a = document.createElement('a');
-      // ビューアで開く（launcher/ から見た相対: ../<rel>）
-      a.href = '../viewer/dat-viewer.html';
-      a.target = '_blank';
-      a.textContent = 'ビューアを開く';
+      a.href = '../viewer/dat-viewer.html'; a.target = '_blank';
+      a.textContent = 'ビューアで開く';
       a.title = f.rel + ' をドラッグ＆ドロップで表示';
       li.append(a);
     }
@@ -194,18 +326,20 @@ function fmtSize(n) {
 }
 
 function finishRun(j) {
+  stopElapsed();
+  const s = Math.floor((Date.now() - startedMs) / 1000);
+  const dur = '所要 ' + Math.floor(s / 60) + '分' + (s % 60) + '秒';
+  $('#progressWrap').hidden = true;
   const code = j.exitCode;
   if (j.state === 'error' || code === 'launch-failed') {
-    $('#runState').textContent = '起動失敗';
-    $('#runState').className = 'state error';
+    setBanner('error', dur);
   } else if (code === '0' || code === 0 || code === null) {
-    $('#runState').textContent = '完了' + (code != null ? '（終了コード ' + code + '）' : '');
-    $('#runState').className = 'state done';
+    setBanner('done', dur + (code != null ? ' · 終了コード 0' : ''));
   } else {
-    $('#runState').textContent = '終了（コード ' + code + '）';
-    $('#runState').className = 'state ' + (code === '0' ? 'done' : 'error');
+    setBanner('error', dur + ' · 終了コード ' + code);
   }
-  setBusy(false, '');
+  renderResult(j);
+  setBusy(false);
 }
 
 async function stop() {
@@ -213,29 +347,24 @@ async function stop() {
   $('#stopBtn').disabled = true;
   try {
     const res = await fetch('stop.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ job: currentJob }),
     });
     const j = await res.json();
-    $('#runState').textContent = j.ok ? '停止しました' : ('停止要求: ' + (j.error || j.result || ''));
-    $('#runState').className = 'state ' + (j.ok ? 'done' : 'error');
+    stopPolling(); stopElapsed();
+    setBanner(j.ok ? 'stopped' : 'error', j.ok ? '停止要求を送信' : (j.error || j.result || ''));
+    setBusy(false);
   } catch (e) {
     showError('停止要求に失敗: ' + e);
   }
 }
 
-function setBusy(busy, stateText) {
+function setBusy(busy) {
   $('#runBtn').disabled = busy;
   $('#stopBtn').disabled = !busy;
-  if (stateText !== undefined && stateText !== '') {
-    $('#runState').textContent = stateText;
-    $('#runState').className = 'state running';
-  }
 }
 function showError(msg) {
-  const el = $('#formError');
-  el.textContent = msg; el.hidden = false;
+  const el = $('#formError'); el.textContent = msg; el.hidden = false;
 }
 
 // ---- 配線 ----
@@ -247,3 +376,4 @@ document.addEventListener('change', (e) => {
 $('#runBtn').addEventListener('click', run);
 $('#stopBtn').addEventListener('click', stop);
 applyMode();
+setBanner('idle', '');

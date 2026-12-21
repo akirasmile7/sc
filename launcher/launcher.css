@@ -70,6 +70,57 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .cardnote { color: var(--warn); font-size: 13px; margin: 10px 0 0; }
 .error { color: var(--danger); font-size: 13px; white-space: pre-wrap; margin: 10px 0 0; }
 
+/* 状態バナー */
+.statusPanel { padding: 0; overflow: hidden; }
+.statusBar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 18px; font-size: 17px; font-weight: 700;
+  border-left: 6px solid var(--muted);
+}
+.statusDot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; }
+.statusText { flex: 0 0 auto; }
+.statusMeta { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: auto; text-align: right; }
+
+.state-idle    { border-left-color: var(--muted); }
+.state-idle    .statusDot { background: var(--muted); }
+.state-running { border-left-color: var(--accent); color: var(--accent); background: #4aa3ff14; }
+.state-running .statusDot { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+.state-done    { border-left-color: var(--ok); color: var(--ok); background: #3fb95014; }
+.state-done    .statusDot { background: var(--ok); }
+.state-error   { border-left-color: var(--danger); color: var(--danger); background: #f8514914; }
+.state-error   .statusDot { background: var(--danger); }
+.state-stopped { border-left-color: var(--warn); color: var(--warn); background: #d2992214; }
+.state-stopped .statusDot { background: var(--warn); }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(1.5); } }
+
+/* 進捗バー */
+.progressWrap { padding: 0 18px 16px; }
+.progressInfo { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 4px 0; font-family: var(--mono); }
+.progressTrack { height: 10px; background: #0d1117; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.progressFill { height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+
+/* 結果サマリ */
+.resultPanel { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok) inset; }
+.resultPanel.is-error { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger) inset; }
+.resultHeadline { font-size: 15px; margin-bottom: 10px; color: var(--muted); }
+.resultHeadline .big {
+  display: block; font-family: var(--mono); font-size: 26px; font-weight: 700;
+  color: var(--ok); word-break: break-all; margin-top: 4px; letter-spacing: .5px;
+}
+.resultPanel.is-error .resultHeadline .big { color: var(--danger); font-size: 18px; }
+.resultLines { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.resultLines li {
+  display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 11px;
+}
+.resultLines .rl-key { font-size: 12px; color: var(--muted); min-width: 92px; }
+.resultLines .rl-val { font-family: var(--mono); font-size: 14px; color: var(--fg); word-break: break-all; }
+.result-files h3 { font-size: 13px; color: var(--accent); margin: 0 0 8px; }
+
+details#logDetails > summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 4px 0; }
+.phplaceholder { color: var(--muted); }
+.errlabel { color: var(--danger); font-weight: 600; }
+
 /* コンソール */
 .console-head { font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
 .console {

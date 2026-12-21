@@ -163,33 +163,49 @@ $datFiles = array_keys(list_dat_files());
   </section>
 
   <section class="panel">
-    <h2>3. 実行コマンド（プレビュー）</h2>
+    <h2>3. 実行</h2>
     <pre id="preview" class="preview">sc.exe</pre>
     <div class="actions">
-      <button id="runBtn" class="primary">実行する</button>
-      <button id="stopBtn" class="danger" disabled>停止</button>
-      <span id="runState" class="state"></span>
+      <button id="runBtn" class="primary">▶ 実行する</button>
+      <button id="stopBtn" class="danger" disabled>■ 停止</button>
     </div>
     <p id="cardNote" class="cardnote" hidden>⚠ このモードはリーダに挿した実カードへアクセスします。</p>
     <p id="formError" class="error" hidden></p>
   </section>
 
-  <section class="panel">
-    <h2>4. コンソール出力</h2>
-    <div class="console-head">
-      <span>標準出力（進捗・結果）</span>
+  <!-- 状態バナー（常に見える・一目で分かる） -->
+  <section class="panel statusPanel" id="statusPanel">
+    <div class="statusBar state-idle" id="statusBar">
+      <span class="statusDot" id="statusDot"></span>
+      <span class="statusText" id="statusText">待機中</span>
+      <span class="statusMeta" id="statusMeta"></span>
     </div>
-    <pre id="stdout" class="console"></pre>
-    <div class="console-head">
-      <span>標準エラー（メッセージ・例外）</span>
+    <div class="progressWrap" id="progressWrap" hidden>
+      <div class="progressInfo"><span id="progressLabel">進捗</span><span id="progressCount"></span></div>
+      <div class="progressTrack"><div class="progressFill" id="progressFill"></div></div>
     </div>
-    <pre id="stderr" class="console err"></pre>
+  </section>
+
+  <!-- 結果サマリ（完了時に大きく出す） -->
+  <section class="panel resultPanel" id="resultPanel" hidden>
+    <h2>結果</h2>
+    <div id="resultHeadline" class="resultHeadline"></div>
+    <ul id="resultLines" class="resultLines"></ul>
+    <div class="result-files">
+      <h3>生成されたファイル</h3>
+      <ul id="produced" class="produced"><li class="empty">まだありません。</li></ul>
+    </div>
   </section>
 
   <section class="panel">
-    <h2>5. 生成されたファイル</h2>
-    <p class="hint">ジョブ開始以降に更新された sc_145改 配下の .dat / .txt。</p>
-    <ul id="produced" class="produced"><li class="empty">まだありません。</li></ul>
+    <h2>詳細ログ</h2>
+    <details id="logDetails">
+      <summary>コンソール出力を開く（進捗・全ログ）</summary>
+      <div class="console-head"><span>標準出力</span></div>
+      <pre id="stdout" class="console"><span class="phplaceholder">出力待ち…</span></pre>
+      <div class="console-head" id="stderrHead" hidden><span class="errlabel">⚠ 標準エラー（メッセージ・例外）</span></div>
+      <pre id="stderr" class="console err" hidden></pre>
+    </details>
   </section>
 </main>
 
