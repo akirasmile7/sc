@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sc .dat 計測ビューア</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #1a2029; --ink: #e6edf3; --muted: #8b98a5;
+    --line: #2d3540; --accent: #4fc3f7; --hot: #ff6b6b; --cold: #4fc3f7;
+    --ok: #51cf66; --warn: #ffd43b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.5 -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  }
+  header {
+    padding: 16px 24px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+  #drop {
+    border: 2px dashed var(--line); border-radius: 12px; padding: 40px;
+    text-align: center; color: var(--muted); cursor: pointer; transition: .15s;
+  }
+  #drop.hover { border-color: var(--accent); background: #19222c; color: var(--ink); }
+  #drop input { display: none; }
+  .meta {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin: 20px 0;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card .k { color: var(--muted); font-size: 12px; }
+  .card .v { font-size: 20px; font-weight: 600; margin-top: 2px; }
+  .card .v small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  section { margin: 32px 0; }
+  section h2 {
+    font-size: 15px; border-left: 3px solid var(--accent); padding-left: 10px;
+    margin-bottom: 4px;
+  }
+  section .desc { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  canvas { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; display: block; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .hidden { display: none; }
+  .note { color: var(--warn); font-size: 12px; }
+  table.fp { border-collapse: collapse; font-family: ui-monospace, "Consolas", monospace; font-size: 12px; }
+  table.fp td { padding: 2px 4px; }
+  footer { color: var(--muted); font-size: 11px; padding: 24px; text-align: center; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1>sc .dat 計測ビューア</h1>
+  <span class="sub">タイミング計測ログ（<code>.dat</code>）をブラウザで可視化 — オフライン / インストール不要</span>
+</header>
+<main>
+  <div id="drop">
+    <input type="file" id="file" accept=".dat,.txt,text/plain">
+    <div><strong>.dat ファイルをここにドラッグ＆ドロップ</strong>（またはクリックして選択）</div>
+    <div style="margin-top:8px; font-size:12px;">
+      例: <code>sc_145改/50043505750/p0-1st.dat</code> — 各行1サンプル・33列（入力R別の応答時間 ms）
+    </div>
+  </div>
+
+  <div id="report" class="hidden">
+    <div class="meta" id="meta"></div>
+
+    <section>
+      <h2>1. 列ごとの分布・統計</h2>
+      <div class="desc">33個の入力 R それぞれの応答時間。中央の点＝平均、縦棒＝±標準偏差、細線＝min〜max。どの R が速い/遅いかを見る。</div>
+      <canvas id="cBox"></canvas>
+      <div class="legend">
+        <span><span class="sw" style="background:#4fc3f7"></span>平均 ± 標準偏差</span>
+        <span><span class="sw" style="background:#2d3540"></span>min〜max 範囲</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. 0/1 分離の可視化</h2>
+      <div class="desc">各列の平均を全体中央値（max-gap 的しきい値）で 0/1 に二値化。棒の高さ＝中央値からの隔たり。色＝速い(1)/遅い(0)。右の数字が推定フィンガープリント。</div>
+      <canvas id="cBin"></canvas>
+      <div class="legend">
+        <span><span class="sw" style="background:#51cf66"></span>速い側（相対的に短時間）</span>
+        <span><span class="sw" style="background:#ff6b6b"></span>遅い側（相対的に長時間）</span>
+        <span id="fpOut" style="font-family:ui-monospace,monospace;color:var(--ink)"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. ヒートマップ（全サンプル × 33列）</h2>
+      <div class="desc">行＝サンプル、列＝入力R。色が濃い（赤）ほど遅い。縦スジ＝常に遅い/速い列（鍵依存の信号）、ポツンと赤い点＝外れ値スパイク。</div>
+      <canvas id="cHeat"></canvas>
+      <div class="legend">
+        <span><span class="sw" style="background:#4fc3f7"></span>速い</span>
+        <span><span class="sw" style="background:#1a2029"></span>中央</span>
+        <span><span class="sw" style="background:#ff6b6b"></span>遅い</span>
+        <span class="note" id="heatNote"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. S/N・ノイズ指標</h2>
+      <div class="desc">計測環境の良し悪しの判定材料。信号振幅（列平均の広がり）がノイズ（列内ばらつき）に対して大きいほど抽出しやすい。</div>
+      <div class="meta" id="snr"></div>
+    </section>
+  </div>
+</main>
+<footer>
+  このビューアはローカルで完結し、ファイルはどこにも送信されません。解析・レポート用途。
+</footer>
+
+<script>
+"use strict";
+
+const $ = s => document.querySelector(s);
+const drop = $("#drop"), fileInput = $("#file"), report = $("#report");
+
+drop.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", e => { if (e.target.files[0]) readFile(e.target.files[0]); });
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("hover"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("hover"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+
+function readFile(file) {
+  const r = new FileReader();
+  r.onload = () => parseAndRender(r.result, file.name);
+  r.readAsText(file);
+}
+
+// ---- parse ----
+function parseAndRender(text, name) {
+  const lines = text.split(/\r?\n/);
+  const header = {};
+  const rows = [];
+  for (const ln of lines) {
+    const t = ln.trim();
+    if (!t) continue;
+    if (t[0] === "#") {
+      const m = t.slice(1).trim().match(/^([^:]+):\s*(.*)$/);
+      if (m) header[m[1].trim()] = m[2].trim();
+      continue;
+    }
+    const nums = t.split(/\s+/).map(Number).filter(v => !Number.isNaN(v));
+    if (nums.length >= 2) rows.push(nums);
+  }
+  if (!rows.length) { alert("数値データが見つかりませんでした。.dat ファイルを選んでください。"); return; }
+
+  // normalize to common column count
+  const ncol = Math.max(...rows.map(r => r.length));
+  render({ name, header, rows, ncol });
+}
+
+// ---- stats helpers ----
+const mean = a => a.reduce((s,v)=>s+v,0)/a.length;
+const std = a => { const m = mean(a); return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length); };
+const median = a => { const b=[...a].sort((x,y)=>x-y); const n=b.length; return n%2 ? b[(n-1)/2] : (b[n/2-1]+b[n/2])/2; };
+
+// max-gap threshold on sorted means
+function maxGapThreshold(vals) {
+  const s = [...vals].sort((a,b)=>a-b);
+  let gap = -1, thr = median(vals);
+  for (let i=1;i<s.length;i++){ const g = s[i]-s[i-1]; if (g>gap){ gap=g; thr=(s[i]+s[i-1])/2; } }
+  return thr;
+}
+
+function render(d) {
+  report.classList.remove("hidden");
+  const { header, rows, ncol, name } = d;
+
+  // column-wise values
+  const cols = [];
+  for (let c=0;c<ncol;c++){ const col=[]; for (const r of rows) if (c<r.length) col.push(r[c]); cols.push(col); }
+  const colMean = cols.map(mean), colStd = cols.map(std);
+  const colMin = cols.map(c=>Math.min(...c)), colMax = cols.map(c=>Math.max(...c));
+  const allVals = rows.flat();
+  const gMin = Math.min(...allVals), gMax = Math.max(...allVals), gMean = mean(allVals);
+
+  // meta cards
+  $("#meta").innerHTML = card("ファイル", name)
+    + card("Card ID", header["Card ID"] || "—")
+    + card("Reader", header["Card Reader"] || "—")
+    + card("Command", header["Command"] || "—")
+    + card("サンプル数", rows.length + " 行")
+    + card("列数 (FPN)", ncol)
+    + card("全体平均", gMean.toFixed(3) + " <small>ms</small>")
+    + card("全体レンジ", (gMax-gMin).toFixed(3) + " <small>ms</small>");
+
+  drawBox($("#cBox"), colMean, colStd, colMin, colMax);
+  drawBin($("#cBin"), colMean);
+  drawHeat($("#cHeat"), rows, ncol, gMin, gMax);
+
+  // SNR
+  const signal = std(colMean);          // spread of per-column means = signal amplitude
+  const noise = mean(colStd);           // average within-column scatter = noise
+  const snr = noise > 0 ? signal/noise : 0;
+  const baseVar = std(allVals);
+  $("#snr").innerHTML = card("信号振幅 <small>(列平均の標準偏差)</small>", (signal*1000).toFixed(1) + " <small>µs</small>")
+    + card("ノイズ <small>(列内ばらつき平均)</small>", (noise*1000).toFixed(1) + " <small>µs</small>")
+    + card2("S/N 比", snr.toFixed(3), snr>=1?"var(--ok)":snr>=0.5?"var(--warn)":"var(--hot)",
+        snr>=1?"抽出しやすい":snr>=0.5?"ぎりぎり":"ノイズ優勢・困難")
+    + card("ベース分散 <small>(全値の標準偏差)</small>", (baseVar*1000).toFixed(1) + " <small>µs</small>");
+}
+
+function card(k,v){ return `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
+function card2(k,v,color,note){ return `<div class="card"><div class="k">${k}</div><div class="v" style="color:${color}">${v}</div><div class="k" style="color:${color}">${note}</div></div>`; }
+
+// ---- canvas drawing ----
+function setup(cv, h) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth;
+  cv.height = h; cv.style.height = h + "px";
+  cv.width = w * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.scale(dpr, dpr);
+  return { ctx, w, h };
+}
+
+function drawBox(cv, m, sd, mn, mx) {
+  const H = 320, { ctx, w } = setup(cv, H);
+  const n = m.length, padL = 48, padR = 16, padT = 16, padB = 28;
+  const plotW = w - padL - padR, plotH = H - padT - padB;
+  const lo = Math.min(...mn), hi = Math.max(...mx), span = (hi-lo)||1;
+  const y = v => padT + plotH - (v-lo)/span*plotH;
+  const x = i => padL + (i+0.5)/n*plotW;
+  ctx.clearRect(0,0,w,H);
+  // y grid
+  ctx.font = "11px monospace"; ctx.fillStyle = "#8b98a5"; ctx.strokeStyle = "#2d3540";
+  for (let g=0;g<=4;g++){ const v=lo+span*g/4; const yy=y(v); ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(w-padR,yy); ctx.stroke(); ctx.fillText(v.toFixed(2), 4, yy+3); }
+  for (let i=0;i<n;i++){
+    const xi = x(i);
+    ctx.strokeStyle = "#2d3540"; ctx.beginPath(); ctx.moveTo(xi,y(mn[i])); ctx.lineTo(xi,y(mx[i])); ctx.stroke();
+    ctx.strokeStyle = "#4fc3f7"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xi,y(m[i]-sd[i])); ctx.lineTo(xi,y(m[i]+sd[i])); ctx.stroke(); ctx.lineWidth=1;
+    ctx.fillStyle = "#e6edf3"; ctx.beginPath(); ctx.arc(xi,y(m[i]),2.5,0,7); ctx.fill();
+    if (i%4===0){ ctx.fillStyle="#8b98a5"; ctx.fillText("R"+i, xi-6, H-8); }
+  }
+}
+
+function drawBin(cv, m) {
+  const H = 260, { ctx, w } = setup(cv, H);
+  const n = m.length, padL = 24, padR = 16, padT = 16, padB = 28;
+  const plotW = w - padL - padR, mid = H/2 - 4;
+  const thr = maxGapThreshold(m);
+  const dev = m.map(v => v - thr);
+  const maxDev = Math.max(...dev.map(Math.abs)) || 1;
+  const bw = plotW/n;
+  ctx.clearRect(0,0,w,H);
+  ctx.strokeStyle = "#2d3540"; ctx.beginPath(); ctx.moveTo(padL, padT+mid); ctx.lineTo(w-padR, padT+mid); ctx.stroke();
+  let fp = "";
+  for (let i=0;i<n;i++){
+    const h = dev[i]/maxDev*(mid-10);
+    const fast = dev[i] < 0;            // below threshold = faster = bit 1
+    fp += fast ? "1" : "0";
+    ctx.fillStyle = fast ? "#51cf66" : "#ff6b6b";
+    const xi = padL + i*bw + 1;
+    if (fast) ctx.fillRect(xi, padT+mid - Math.abs(h), bw-2, Math.abs(h));
+    else      ctx.fillRect(xi, padT+mid, bw-2, Math.abs(h));
+  }
+  ctx.fillStyle="#8b98a5"; ctx.font="11px monospace"; ctx.fillText("速い↑", 2, padT+12); ctx.fillText("遅い↓", 2, H-6);
+  const grouped = fp.replace(/(.{4})/g,"$1-").replace(/-$/,"");
+  $("#fpOut").textContent = "推定 fp: " + grouped;
+}
+
+function drawHeat(cv, rows, ncol, gMin, gMax) {
+  const cell = 14, padL = 48, padT = 20, padB = 24;
+  const H = padT + rows.length*cell + padB;
+  const { ctx, w } = setup(cv, H);
+  const plotW = w - padL - 16;
+  const cw = plotW/ncol;
+  const span = (gMax-gMin)||1;
+  // robust color: clamp to central 98% to keep outliers from washing out
+  const flat = rows.flat().sort((a,b)=>a-b);
+  const loC = flat[Math.floor(flat.length*0.02)], hiC = flat[Math.floor(flat.length*0.98)];
+  const cspan = (hiC-loC)||1;
+  ctx.clearRect(0,0,w,H);
+  let spikes = 0;
+  for (let r=0;r<rows.length;r++){
+    for (let c=0;c<ncol;c++){
+      if (c>=rows[r].length) continue;
+      const v = rows[r][c];
+      let t = (v-loC)/cspan; t = Math.max(0,Math.min(1,t)); // 0=fast 1=slow
+      ctx.fillStyle = heatColor(t);
+      ctx.fillRect(padL + c*cw, padT + r*cell, cw-1, cell-1);
+      if (v > hiC + cspan*0.5) spikes++;
+    }
+    if (r%4===0){ ctx.fillStyle="#8b98a5"; ctx.font="10px monospace"; ctx.fillText("#"+r, 4, padT + r*cell + 10); }
+  }
+  ctx.fillStyle="#8b98a5"; ctx.font="10px monospace";
+  for (let c=0;c<ncol;c+=4) ctx.fillText("R"+c, padL + c*cw, 14);
+  $("#heatNote").textContent = spikes ? (spikes + " 個の外れ値スパイクを検出（通信ジッタの可能性）") : "";
+}
+
+function heatColor(t) {
+  // t: 0 cold(blue) -> 0.5 dark -> 1 hot(red)
+  if (t < 0.5) { const k = t*2; return `rgb(${Math.round(79*(1-k)+26*k)},${Math.round(195*(1-k)+32*k)},${Math.round(247*(1-k)+41*k)})`; }
+  const k = (t-0.5)*2; return `rgb(${Math.round(26+(255-26)*k)},${Math.round(32+(107-32)*k)},${Math.round(41+(107-41)*k)})`;
+}
+
+window.addEventListener("resize", () => { /* re-render not stored; user can reload file */ });
+</script>
+</body>
+</html>
