@@ -9,7 +9,8 @@ declare(strict_types=1);
  *  - 起動するのは固定パスの sc.exe ただ1つ。ユーザーがバイナリやパスを指定する余地はない。
  *  - 全オプションをホワイトリスト検証し、argv を「配列」で組み立てる。
  *    文字列連結してシェルに渡すことはしない（コマンドインジェクション防止）。
- *  - 作業ディレクトリは sc_145改/ に固定（出力 .dat/.txt がそこに生成される）。
+ *  - 作業ディレクトリは sc172j改3+/x64/ に固定（出力 .dat/.txt がそこに生成される）。
+ *    旧 sc_145改/ は使用停止（過去データの参照のみ、Git履歴に保持）。
  */
 
 // タイムゾーン。XAMPP の php.ini 既定（例: Europe/Berlin）だと OS の時計と
@@ -18,7 +19,7 @@ date_default_timezone_set('Asia/Tokyo');
 
 // ---- 置き場所（このファイルからの相対で解決） -------------------------------
 const LAUNCHER_DIR = __DIR__;
-$SC_ROOT   = dirname(__DIR__) . '/sc_145改';      // sc.exe とソースのあるフォルダ
+$SC_ROOT   = dirname(__DIR__) . '/sc172j改3+/x64'; // sc.exe のあるフォルダ（2026-12-21付で sc_145改 から切替）
 $SC_EXE    = $SC_ROOT . '/sc.exe';                // 起動する唯一のバイナリ
 $JOBS_DIR  = __DIR__ . '/jobs';                   // ジョブごとの作業・ログ置き場
 $REPO_ROOT = dirname(__DIR__);                    // リポジトリ直下（-I の .dat 探索範囲）
@@ -254,7 +255,7 @@ function build_argv(array $in): array
             if (!isset($datMap[$sel])) {
                 $errors[] = '再集計する .dat を一覧から選んでください。';
             } else {
-                // -I は sc_145改/ を作業ディレクトリに走らせるため絶対パスを渡す。
+                // -I は $SC_ROOT を作業ディレクトリに走らせるため絶対パスを渡す。
                 $argv[] = '-I';
                 $argv[] = $datMap[$sel]; // 検証済みの実パス（絶対）
             }

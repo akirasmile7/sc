@@ -223,7 +223,7 @@ $datFiles = array_keys(list_dat_files());
 </main>
 
 <footer class="foot">
-  <p>起動するバイナリは <code>sc_145改/sc.exe</code> に固定。全オプションはサーバ側でホワイトリスト検証しています。
+  <p>起動するバイナリは <code>sc172j改3+/x64/sc.exe</code> に固定。全オプションはサーバ側でホワイトリスト検証しています。
   外部へは公開しないでください（リバースプロキシ非対応）。</p>
 </footer>
 

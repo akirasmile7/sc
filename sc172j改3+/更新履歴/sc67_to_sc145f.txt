@@ -1,0 +1,271 @@
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2015.12.24 - 04:16:36GMT -----
+
+sc -p4 -k `19をスカパーの5,p40で円弧`
+fpコードを連結した24文字
+
+Attached files:
+CHK@Fjxjllo51RYq8QGVI~-n9RRIh9D-NbLS1rtzmIliXFM,LnnATTsZ8gsg5a5L6TRos~MBZ~AlhwnBN8xhBRPZifE,AAMC--8/sc_67.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2015.12.24 - 21:28:23GMT -----
+
+半端にパス晒すくらいならいっそgithubにでも上げてほしいわー:)) 
+どんなforkが出てくるか見てみたい。
+もっとも、上級の開発者がこのような怪しげなものに表立って関わるとは考えにくいですけどね
+
+Attached files:
+CHK@XRK0VPU-SJbIJap3XdtUK7Y1-kNX2blu9saCMf~Ucgs,XNOHB~ojb8kh5eWSVyXBPmLQtZjrFPP0eRFBJz4M4DI,AAMC--8/sc_67_to_71.diff
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2015.12.26 - 09:05:45GMT -----
+
+subkey が failed になったときに不定値のsubkeyで次のラウンドに進んでしまうバグを修正。
+ほかhelpやコードの整理。
+-kの引数はオプション引数から普通の引数に変わりました。(-kの後ろに要スペース)
+-eの標準入力によるfp入力は廃止しました。
+(grep fp: hoge.txt | tail -1 | ./e  とかやってた頃の名残りなので不要と判断しました)
+
+Attached files:
+CHK@tB7CyeLdNE78Et6GcLHxeHWT9VaQSOJ-xiMNdtbKBNI,i36ebmw3h5nEFHg2y0aupAXL~Wzz9LU4LdXAIIr73kE,AAMC--8/flaming%20buffalo.asc
+CHK@Gpq3yxlzGpvvBnd4jarrCil6j~MlTCBhXjGSSqzFkKA,JFVNQWwN-DapaMbXocZjuELB-rIDiyYY99ERFerl-kc,AAMC--8/sc_71_to_77.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2015.12.28 - 12:49:59GMT -----
+
+-Sのファイルから1サンプルも読めなかった場合にsegfaultするのを修正
+送信したコマンドがエラーした時の判定の誤りを修正
+そのほか、動作に影響しない雑多な変更
+
+Attached files:
+CHK@8dQ9kB0iU0aUhBT-w~927OI~vBE3xBaOBNsWCdz12dE,55b7RHX9LF2YMjNIxKk0LSqrFWAiUnV5hIdbDCL-G4U,AAMC--8/sc_77_to_89.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2015.12.29 - 06:41:58GMT -----
+
+-Q Omit sampling progress bar display
+
+Attached files:
+CHK@ZeSTAkNOHPQrFXjWlGCZEnHvszKFcauYPD1dSJbsKz8,SOB5wKBv1ChUQG2ZYe~FgM9~JGexcXrWhItiPmIEgiU,AAMC--8/sc_89_to_92.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2015.12.29 - 11:21:58GMT -----
+
+sc_71_to_77の時に間違った公開鍵を添付しちゃってますね。
+大変失礼しました。
+
+Attached files:
+CHK@5l0oMn9253mgVza9K9TktUW1X8oVywcnWreduyadKBA,j7kTlSDuAFwfwV8d-xJdiw-x2sTwqart2R6VDoxgzJ4,AAMC--8/6FC70FFD54E3516569D73C012F9A5E5CEF6123D7.asc
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2015.12.30 - 04:05:49GMT -----
+
+計測中の各種表示はoffをデフォルトにしました。（-Q -q は廃止）
+表示したい項目は-vで明示する形になります。-vaで従来通り。
+
+オプション文字の割り当てを変更しました。
+-k,-e等の機能を変更する系のオプションは大文字になっています。
+
+旧 -> 新
+-c -> -C
+-e -> -E
+-k -> -K
+-S -> -I
+-C -> -c
+-t -> -m
+-a -> -t
+
+Attached files:
+CHK@HcRjB7~XzopcROFPh-nKLsqNxJcasWY~nVTq2iN5-Xc,mmbd52oovzMsDKzILnYxrJNZLYjQTvkg7PvXPapipMU,AAMC--8/sc_92_to_94.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2016.01.03 - 10:54:26GMT -----
+
+ログをカード毎にフォルダ別けするようにした。
+そのほか、コードの整理など
+
+Attached files:
+CHK@zFhDm78ZryI09qX0tNvpzyy3c17Cw5wxHKpZ8C-MpHk,oytsBNIoPezxETm~TSHE7ybSbrHOUEhpf6qmDi5Vzoo,AAMC--8/sc_94_to_104.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2016.01.07 - 10:19:42GMT -----
+
+rdtsc
+
+Attached files:
+CHK@i6gBbIIz1aZSIWVqTibKIBu2hgKiynsq-SyZleXVHXw,hqqT0oLamyCEWOlBP0TUUrw6KXlV1ZN2~eHVW0LA7rQ,AAMC--8/sc_104_to_112.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2016.01.08 - 10:04:07GMT -----
+
+TSCがInvariantでないとか、物理CPUを複数積んでるマシンへの対策
+
+Attached files:
+CHK@y9ecwVEcZ2Fb36bx7omB6zvgWZHiNOses4utV3cLypY,tdPzmb3roDXhQSpF8q5bnb4KqDPuCueOM8TpVGIkZ2A,AAMC--8/sc_112_to_114.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2016.01.12 - 18:29:06GMT -----
+
+Windows32bitがターゲットの場合にlibwinscard.aが無い扱いになるのを修正
+
+Attached files:
+CHK@gXpYxd4lZtaHs116p8sjiVREgIGqawQN31b0OqDd23s,QA4JMK7EqpmGrG1aoVVzd-dGnBXlAkrQ0i3lFPJFMUE,AAMC--8/sc_114_to_116.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2016.01.13 - 08:42:54GMT -----
+
+linuxでOpenMPが効かなくなっていたのを修正
+古いCPUでも動くようにrdtscpからrdtscへ変更
+
+Attached files:
+CHK@cWqoKhufr3Np4p6sZl81xOGfn86OvpzT6RsBvMuGNG4,jdBeE23FCfE1atorNGdzqLs9EYQKQdHQATqcqBedKtM,AAMC--8/sc_116_to_119.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2016.03.26 - 13:37:25GMT -----
+
+もうこれ以上手を入れることも無いと思うので、このままフェードアウトですｗ
+
+Attached files:
+CHK@skBs2IHxZBiuKryQk2m163goYHYjrGdHIOc6m3LGeMQ,UXjITH9Qo08ySxNkSW1A6YcMgaPIfpvH2gi~D8OKCFU,AAMC--8/sc_119_to_132.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2016.03.28 - 08:29:03GMT -----
+
+r132で結果が芳しくないといった書き込みがありましたので、それに関して。
+
+-z0を指定するとr119と同じ処理になります。
+
+サンプルベクトルをミルフィーユへ積み上げる際の正規化の有無が、r119とr132で異なります。
+以前当方で正規化の有無による違いを検証したときは、顕著な違いは認められなかったので、
+正規化なしをデフォルトにしてみたのですが、
+サンプル毎のベクトルの長さが極端に違うような場合は結果に影響するかもしれませんね。
+
+
+----- Anonymous ----- 2017.01.14 - 06:58:42GMT -----
+
+:o)
+
+Attached files:
+CHK@GevP3BWsditBYsGRRt4nJ3K3uCKna5zt~gatzv~KSUc,bi~0WPU96E0qNa9uGQnbnuueiJdjZpmQOk9HfYSjw6I,AAMC--8/sc_final.7z
+
+
+----- flaming buffalo@+RHWILZVECVpmOTzcbzoXTan+WI ----- 2017.01.14 - 10:12:36GMT -----
+
+SCの性能の違いが、解析力の決定的差でないということを教えてやる！
+ってなわけで、145にしても何も変わらんですよっと。
+
+
+----- Anonymous ----- 2017.03.20 - 05:26:29GMT -----
+
+C-CASにはgroup IDが書き込まれているという情報がどこかにあったのでB-CASでもgroup IDに対して
+scでKmを抽出できるか確認してみました。
+結果としては予想通り全く問題無くgroup IDに対してもSCAは可能であり正常にKmを抽出することは可能でした。
+
+sc_145を弄って確認したのですが、group IDのカードタイプ部に既知のバグが残っており
+それを修正すると副産物としてgroup IDへ対応が可能になります。
+
+sc_145aとして修正パッチをインサートしますが、group IDに関しては実験的な要素が強く
+機能的にもあまり意味がないためコマンドラインオプションに追加することはしていません。（非公式なので）
+修正される部分はid-string convertionの既知のバグ修正とgroup IDでもSCA可能な仕込みを追加
+及び作成されるフォルダ名を15桁に固定としただけです。
+
+パッチをそのまま当てると、ID変換部のバグ修正（機能的には何も変わらない）と
+見た目に変わる所は作成されるフォルダ名がgroup IDに対応するようになります。
+
+ついでにGroupID_almost_zero.nutにもscで抽出されたgroup IDのKmを個別に検証する機能を追加しておきました。
+
+PGP署名／暗号化普及のために今回はあえて暗号化してみました。
+公開鍵を使用しない共通鍵で暗号化しています。
+
+パスフレーズはCardTool_testの作者さん署名確認用公開鍵のフィンガープリントです。
+（作者さんへ：事後報告ですがフィンガープリントお借りしました）
+
+スペース無し半角英数小文字40桁のパスフレーズで復号してご利用ください。
+
+Attached files:
+CHK@ngc5yK2BzUR-wFUZHdG3jU8K3IR2KgdigE4~RzRQexg,x2oRm8TdSV2u3jHDSxguwZ5t~CQI0GzPtBCt7u8nUho,AAMC--8/GroupID_almost_zero.nut.patch.asc
+CHK@dk3j-ztgAQ~jgyljXu~mGabcowrlwbB-z5jpUzos-Vg,R3NaaPaj41yweu9NwzF29BJkzwlM-mGVoe3km0AplII,AAMC--8/sc_145a.patch.asc
+
+
+----- Anonymous ----- 2017.03.23 - 16:08:01GMT -----
+
+sc_145b
+登録されていないGroup IDを指定した場合に吐き出すエラーが酷すぎるので
+念のため登録されていないGroup IDを設定すると有効なグループIDの最大値で実行するようにしました。
+Group IDが登録されていないカードに対してGroup IDを指定すると主ID(cid = 0)で実行します。
+
+CHK@dk3j-ztgAQ~jgyljXu~mGabcowrlwbB-z5jpUzos-Vg,R3NaaPaj41yweu9NwzF29BJkzwlM-mGVoe3km0AplII,AAMC--8/sc_145a.patch.asc
+のパッチを適用後に本パッチを使用して下さい。
+
+PGP公開鍵を使用しない共通鍵で暗号化しています。
+パスフレーズはCardTool_testの作者さんの公開鍵フィンガープリント（スペース無し半角英数小文字40桁）です。
+
+Attached files:
+CHK@bZymwJ7w0HUhz9ZFOt8q6XrXp~bdPipq5gJMNnZsNCI,gM2Kf8cOnLUDUB~ZoKX4Ui7yOgY~7VZPigZww6mrHeE,AAMC--8/sc_145a_to_sc_145b.patch.asc
+
+
+----- Anonymous ----- 2017.04.04 - 17:22:40GMT -----
+
+sc_145c
+PD等にアップされているバイナリ職人さんが sc_145b のソース弄ってコマンドラインオプション化してくれると
+期待していたのですが、そのままビルドしてアップロードされているようなので自分でビルドできない方には
+追加機能の恩恵？が受けられません。
+残念ながらそこまで手を入れて頂ける希有な人は居なかったようです。
+
+そこで、超手抜きパッチにてコマンドラインオプション(-i)に対応させました。
+あくまでも手抜きコードなのでお気に召されない場合は自由に改変してください。
+なお、パッチの内容はオリジナルの性能には全く影響を及ぼしません。
+
+sc_145b_to_sc_145c.patch.asc と sc_145c_passphrase.txt.asc はPGP共通鍵で暗号化されています。
+sc_145b_to_sc_145c.patch.asc のパスフレーズの解き方は sc_145c_passphrase.txt.asc に記載しています。
+sk4bf を試されている奇特な方（いい意味ですよ）がいらっしゃるようですので、sk4bf を使用してパスフレーズを導き出せることが前提です。
+
+sc_145c_passphrase.txt.asc のパスフレーズは公開鍵ID: 0xF73BD21D のフィンガープリント（スペース無し半角英数小文字40桁）です。
+インポートされていない場合は鍵鯖(keys.gnupg.net)から入手してください。
+
+sc_145b のパッチを適用したソースに sc_145b_to_sc_145c.patch を適用してご利用ください。
+
+Attached files:
+CHK@-ZMIT3nOsuIPKrNzJOcEFTVvflD4FcguWd3iDcNloAU,O4ZIn-JXfrzPDVF8zlvy1eM7EM-ZiDsa2~3k~5Tdkxc,AAMC--8/sc_145b_to_sc_145c.patch.asc
+CHK@EVWMs~wKCATZzW5cVz~cY1kR4J~i8ipQXz78a3TG1FE,CUX0-TbpmDIqEOJQ0Mggf5RvJyte6l9pHREqXiCB2-0,AAMC--8/sc_145c_passphrase.txt.asc
+
+
+----- Anonymous ----- 2017.04.04 - 19:18:26GMT -----
+
+sc_145d
+少々バグってました。-1オプションが効きません。
+修正パッチをインサート致します。
+パスフレーズはsc_145cと同じです。 sc_145cを適用したソースに使用してください。
+大変失礼致しました。
+
+Attached files:
+CHK@kNioz7a3ymMjrmlDdKEcZMFkWrJlUwKjnTAQeYI5QRA,4ixWL551HZb7BreQeo1bMTOdhRuFvLm1JuXhC5fsfCk,AAMC--8/sc_145c_to_sc_145d.patch.asc
+
+
+----- Anonymous ----- 2017.04.06 - 12:35:27GMT -----
+
+sc_145e
+sc_145からのファイルの差分を最小限に調整しました。
+その他雑多な修正
+パスフレーズはsc_145cと同じです。
+
+Attached files:
+CHK@gFkF-MtzYeROoyOk-sP23RLdQ9CS~Bj1zCxJzfaMDo4,xRdUlD1reuro7m8DBtir4fTuFCdSA2VX5DoHcXbobqo,AAMC--8/sc_145d_to_sc_145e.patch.asc
+
+
+----- Anonymous ----- 2017.04.13 - 11:35:14GMT -----
+
+sc_145f
+・sc_145c以降で発生していたビルド時の動作上支障の無い警告を解消するついでに"-i"オプションのロジック見直しとGroup ID/Card Typeの表示を追加
+　（sc_145固有の警告については問題無いため未対処）
+・Group IDが空のカードに対して"-i"オプションを設定するとCard ID表示に続いて(Group ID: 0 / Card Type: 0)の表示を付加してGroup IDが空であることを通知
+・"-i"オプションを使用しないときはGroup ID/Card Typeの表示は行わない（従来通り）
+・設定範囲外のGroup IDを設定するとヘルプメニューを表示（主IDは指定不可）
+
+以下は従来通り
+・登録されていないGroup IDを設定すると有効なGroup IDの最大値を設定して実行
+・Group IDが登録されていないカードに対してGroup IDを指定すると主IDで実行
+
+パスフレーズは"rks_sk4bf_to_rks_sk4bf_omp.patch.asc"と同じです。
+
+Attached files:
+CHK@U6LMxY0uL2bazC6iIv1BjuQbn2Um7yu8LlxbfuhkNZU,im4YJEXz~dUg0sgJ6gKXJVUGhbtY5PQO9XHLG0iiP~Q,AAMC--8/sc_145e_to_sc_145f.patch.asc

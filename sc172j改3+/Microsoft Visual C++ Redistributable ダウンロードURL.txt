@@ -1,0 +1,25 @@
+https://learn.microsoft.com/ja-jp/cpp/windows/latest-supported-vc-redist
+
+Microsoft Visual C++ 2015-2022 Redistributable
+https://aka.ms/vs/17/release/vc_redist.x64.exe
+https://aka.ms/vs/17/release/vc_redist.x86.exe
+
+Microsoft Visual C++ 2013 Redistributable
+https://aka.ms/highdpimfc2013x64jpn
+https://aka.ms/highdpimfc2013x86jpn
+
+Microsoft Visual C++ 2012 Redistributable
+https://download.microsoft.com/download/C/A/F/CAF5E118-4803-4D68-B6B5-A1772903D119/VSU4/vcredist_x64.exe
+https://download.microsoft.com/download/C/A/F/CAF5E118-4803-4D68-B6B5-A1772903D119/VSU4/vcredist_x86.exe
+
+Microsoft Visual C++ 2010 Redistributable
+https://download.microsoft.com/download/1/6/5/165255E7-1014-4D0A-B094-B6A430A6BFFC/vcredist_x64.exe
+https://download.microsoft.com/download/1/6/5/165255E7-1014-4D0A-B094-B6A430A6BFFC/vcredist_x86.exe
+
+Microsoft Visual C++ 2008 Redistributable
+https://download.microsoft.com/download/5/D/8/5D8C65CB-C849-4025-8E95-C3966CAFD8AE/vcredist_x64.exe
+https://download.microsoft.com/download/5/D/8/5D8C65CB-C849-4025-8E95-C3966CAFD8AE/vcredist_x86.exe
+
+Microsoft Visual C++ 2005 Redistributable
+https://download.microsoft.com/download/E/A/5/EA5A3F64-0347-404B-8E26-3067207C8FA2/vcredist_x64.exe
+https://download.microsoft.com/download/E/A/5/EA5A3F64-0347-404B-8E26-3067207C8FA2/vcredist_x86.exe

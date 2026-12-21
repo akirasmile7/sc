@@ -1,0 +1,13 @@
+syntax: glob
+*.dat
+*.png
+*.txt
+Debug/
+Release/
+*.d
+*.o
+*.exe
+*.sdf
+*.suo
+*.vcxproj.user
+*.opensdf

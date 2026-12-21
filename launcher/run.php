@@ -61,7 +61,7 @@ $exitQ   = $psQuote(str_replace('/', '\\', $exitFile));
 // runner.ps1: sc.exe を起動 → PID 記録 → 終了待ち → 終了コード記録。
 // このランナー自身は start /B で親から切り離して走らせる（HTTP はすぐ返る）。
 // 注意1: Start-Process は 1 行で書く（バックティック継続は環境で壊れやすい）。
-// 注意2: パスに非ASCII（例: sc_145改）が含まれるため、runner.ps1 は UTF-8 BOM 付きで
+// 注意2: パスに非ASCII（例: sc172j改3+）が含まれるため、runner.ps1 は UTF-8 BOM 付きで
 //        書き出し、Windows PowerShell 5.1 が CP932 と誤読して文字化けするのを防ぐ。
 $argLiteral = $argList === '' ? '@()' : "@($argList)";
 $startLine = "\$p = Start-Process -FilePath {$exeQ} -ArgumentList {$argLiteral} -WorkingDirectory {$cwdQ} -RedirectStandardOutput {$outQ} -RedirectStandardError {$errQ} -PassThru -WindowStyle Hidden";
