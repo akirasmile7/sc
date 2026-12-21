@@ -19,7 +19,8 @@ $datFiles = array_keys(list_dat_files());
 <header class="top">
   <h1>sc.exe ランチャー</h1>
   <p class="sub">オプションをフォームで選んで <code>sc.exe</code> を起動し、進捗と生成物（.dat / .txt）を確認します。
-  同じPCの <strong>localhost 限定</strong>で動作します。</p>
+  同じPCの <strong>localhost 限定</strong>で動作します。
+  <a href="extractions.php">抽出結果DBを見る →</a></p>
 </header>
 
 <main>

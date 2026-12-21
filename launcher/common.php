@@ -22,6 +22,8 @@ $SC_ROOT   = dirname(__DIR__) . '/sc_145改';      // sc.exe とソースのあ�
 $SC_EXE    = $SC_ROOT . '/sc.exe';                // 起動する唯一のバイナリ
 $JOBS_DIR  = __DIR__ . '/jobs';                   // ジョブごとの作業・ログ置き場
 $REPO_ROOT = dirname(__DIR__);                    // リポジトリ直下（-I の .dat 探索範囲）
+$DATA_DIR  = __DIR__ . '/data';                   // 抽出結果DB置き場（.gitignore 対象、外部に出さない）
+$EXTRACTIONS_DB = $DATA_DIR . '/extractions.sqlite';
 
 // ---- 共通ヘッダ -------------------------------------------------------------
 function send_common_headers(): void
@@ -331,4 +333,109 @@ function summary_token(string $tok): string
         return '…/' . basename($tok);
     }
     return $tok;
+}
+
+// ---- 抽出結果DB（ローカル SQLite、private data。.gitignore で外部に出さない） ----
+
+/** DB 接続を返す（初回はテーブルを作成）。失敗したら null（呼び出し側は致命的に扱わない）。 */
+function extractions_db(): ?PDO
+{
+    global $DATA_DIR, $EXTRACTIONS_DB;
+    try {
+        if (!is_dir($DATA_DIR)) {
+            mkdir($DATA_DIR, 0700, true);
+        }
+        $pdo = new PDO('sqlite:' . $EXTRACTIONS_DB);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS extractions (
+                job_id        TEXT PRIMARY KEY,
+                card_id       TEXT,
+                generation    TEXT,
+                protocol      TEXT,
+                subkeys       TEXT,
+                reversed_key  TEXT,
+                success       INTEGER NOT NULL,
+                recorded_at   TEXT NOT NULL
+            )'
+        );
+        return $pdo;
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+/**
+ * ジョブの console.out から抽出結果を読み取る。
+ * 戻り値: ['cardId'=>?string,'generation'=>?string,'protocol'=>?string,
+ *          'subkeys'=>string[],'reversedKey'=>?string,'success'=>bool] / 判定不能なら null
+ */
+function parse_extraction_result(string $consoleOut): ?array
+{
+    if ($consoleOut === '') return null;
+
+    $cardId = null;
+    $generation = null;
+    if (preg_match('/Card ID:\s*([0-9A-Za-z-]+)\s*\[([0-9A-Za-z]+)\]/', $consoleOut, $m)) {
+        $cardId = $m[1];
+        $generation = $m[2];
+    }
+    if ($cardId === null) return null; // カードを使わないジョブ（recount/extract 等）は対象外
+
+    // 最終的に成功した場合、末尾付近に以下の3行が出る:
+    //   subkey: xx xx xx xx
+    // protocol: xx
+    // reversed: xxxxxxxxxxxxxxxx
+    if (preg_match('/^\s*subkey:\s*([0-9a-fA-F ]+)\r?\nprotocol:\s*([0-9a-fA-F]+)\r?\nreversed:\s*([0-9a-fA-F]+)/m', $consoleOut, $m)) {
+        $subkeys = preg_split('/\s+/', trim($m[1]), -1, PREG_SPLIT_NO_EMPTY);
+        return [
+            'cardId'      => $cardId,
+            'generation'  => $generation,
+            'protocol'    => strtolower($m[2]),
+            'subkeys'     => array_map('strtolower', $subkeys),
+            'reversedKey' => strtolower($m[3]),
+            'success'     => true,
+        ];
+    }
+
+    // 失敗（ブルートフォース失敗等）。途中まで確定した subkey があれば拾う（"# subkey: xx xx" 行、無ければ空）。
+    $partial = [];
+    if (preg_match_all('/^#\s*subkey:\s*([0-9a-fA-F ]+)$/m', $consoleOut, $mm)) {
+        $last = trim(end($mm[1]));
+        if ($last !== '') $partial = preg_split('/\s+/', $last, -1, PREG_SPLIT_NO_EMPTY);
+    }
+    return [
+        'cardId'      => $cardId,
+        'generation'  => $generation,
+        'protocol'    => null,
+        'subkeys'     => array_map('strtolower', $partial),
+        'reversedKey' => null,
+        'success'     => false,
+    ];
+}
+
+/** 抽出結果を DB へ記録する（job_id は一意、既存なら何もしない＝べき等）。 */
+function record_extraction_result(string $jobId, array $result): void
+{
+    $pdo = extractions_db();
+    if ($pdo === null) return; // DB が使えなくても計測結果の表示自体は止めない
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT OR IGNORE INTO extractions
+                (job_id, card_id, generation, protocol, subkeys, reversed_key, success, recorded_at)
+             VALUES (:job_id, :card_id, :generation, :protocol, :subkeys, :reversed_key, :success, :recorded_at)'
+        );
+        $stmt->execute([
+            ':job_id'       => $jobId,
+            ':card_id'      => $result['cardId'],
+            ':generation'   => $result['generation'],
+            ':protocol'     => $result['protocol'],
+            ':subkeys'      => implode(' ', $result['subkeys']),
+            ':reversed_key' => $result['reversedKey'],
+            ':success'      => $result['success'] ? 1 : 0,
+            ':recorded_at'  => date('Y-m-d H:i:s'),
+        ]);
+    } catch (Throwable $e) {
+        // 記録できなくても致命的にはしない
+    }
 }

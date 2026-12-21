@@ -66,6 +66,14 @@ if ($pid !== null && $exitCode === null) {
 
 if ($exitCode !== null) {
     $state = ($exitCode === 'launch-failed') ? 'error' : 'done';
+    // R-test（カード使用）が完了していれば、抽出結果を一度だけ DB に記録する。
+    if ($state === 'done' && !empty($meta['needsCard'])) {
+        $consoleOut = tail_file($jobDir . '/console.out', 262144);
+        $result = parse_extraction_result($consoleOut);
+        if ($result !== null) {
+            record_extraction_result($jobId, $result);
+        }
+    }
 } elseif ($running) {
     $state = 'running';
 } elseif ($pid === null) {

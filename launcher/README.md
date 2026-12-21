@@ -18,6 +18,8 @@
 4. 「コンソール出力」に進捗がほぼリアルタイムで流れる（約1.2秒間隔のポーリング）。
 5. 終わると「生成されたファイル」に新しい `.dat` / `.txt` が並ぶ。`.dat` は
    [ビューア](../viewer/dat-viewer.html) にドラッグ＆ドロップして可視化できる。
+6. R-test（カード使用）が完了すると、抽出結果（成功/失敗・カードID・subkey・reversed key）を
+   自動でローカルDBに記録する。一覧は `extractions.php`（トップページからリンク）で見られる。
 
 ## モード
 
@@ -52,11 +54,18 @@
 | `run.php` | 検証 → `jobs/<id>/runner.ps1` を生成 → デタッチ起動（PID記録） |
 | `poll.php` | コンソール tail・プロセス生死・生成物一覧を JSON で返す |
 | `stop.php` | PID 指定で `taskkill /T /F` |
+| `extractions.php` | 抽出結果DBの一覧表示 |
 | `jobs/<id>/` | 実行ごとの `console.out/err`・`pid.txt`・`exitcode.txt`・`meta.json`（gitignore） |
+| `data/extractions.sqlite` | R-test 完了時に自動記録する抽出結果DB（**gitignore・private data**） |
 
 `runner.ps1` は `Start-Process -PassThru` で `sc.exe` を起動し、標準出力/標準エラーを
 `console.out` / `console.err` にリダイレクト、終了後に終了コードを `exitcode.txt` に書く。
 `sc.exe` は進捗を `\r` で上書き表示するため、画面側は行末の `\r` 以降だけを表示して整える。
+
+`poll.php` は R-test ジョブの完了（`exitcode.txt` 確定）を検出するたびに、`console.out` から
+`Card ID: … [<世代>]` と、成功時の `subkey:` / `protocol:` / `reversed:` 行（失敗時は `# subkey:` の
+途中経過）を読み取り、`data/extractions.sqlite` の `extractions` テーブルへ記録する
+（`job_id` が主キーなので、同じジョブを複数回ポーリングしても二重登録はしない）。
 
 ## 既知の注意
 
