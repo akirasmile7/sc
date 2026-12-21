@@ -1,0 +1,33 @@
+:root { color-scheme: dark; font-family: "Segoe UI", Meiryo, sans-serif; color: #e6edf5; background: #0c1420; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+header, .toolbar, .actions, .log-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.eyebrow { color: #65cfbd; font-size: 12px; letter-spacing: .12em; margin: 0 0 8px; }
+h1 { margin: 0; font-size: 28px; }
+.intro, footer, small, #logMessage, #logCount { color: #a5b6c9; }
+.intro { margin: 16px 0 28px; }
+.pill { padding: 7px 13px; border: 1px solid #516175; border-radius: 24px; font-size: 13px; }
+.online { color: #84e6bb; border-color: #28674d; background: #12352c; }
+.offline { color: #ffb4b4; border-color: #8d4747; background: #3c222a; }
+.toolbar { background: #162233; padding: 12px 16px; border-radius: 12px; }
+.actions { gap: 8px; }
+button { font: inherit; font-size: 13px; background: #233950; color: #f0f6fc; border: 1px solid #46627f; border-radius: 7px; padding: 8px 12px; cursor: pointer; }
+button:hover { background: #304e6d; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 2px solid #65cfbd; outline-offset: 4px; }
+#notice { min-height: 22px; font-size: 13px; color: #b8c8da; overflow-wrap: anywhere; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 20px 0 28px; }
+article, .logs { background: #121f30; border: 1px solid #293c53; border-radius: 12px; padding: 20px; }
+h2 { font-size: 14px; margin: 0; font-weight: 600; }
+article h2 { color: #a5b6c9; }
+article p { font-size: 25px; margin: 14px 0 8px; overflow-wrap: anywhere; }
+article p.compact { font-size: 18px; line-height: 1.8; }
+small { font-size: 11px; }
+.log-heading h2 { font-size: 17px; }
+#logMessage, #logCount { font-size: 12px; }
+#logMessage.warning { color: #ffd48a; }
+pre { margin: 16px 0 0; padding: 16px; min-height: 240px; max-height: 480px; overflow: auto; background: #09111c; border: 1px solid #293c53; border-radius: 8px; font: 12px/1.8 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; margin-top: 20px; }
+@media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { main { padding: 24px 16px; } h1 { font-size: 23px; } .metrics { grid-template-columns: 1fr; } .toolbar { align-items: flex-start; flex-direction: column; } }
