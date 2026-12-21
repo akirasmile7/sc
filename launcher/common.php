@@ -12,6 +12,10 @@ declare(strict_types=1);
  *  - 作業ディレクトリは sc_145改/ に固定（出力 .dat/.txt がそこに生成される）。
  */
 
+// タイムゾーン。XAMPP の php.ini 既定（例: Europe/Berlin）だと OS の時計と
+// ずれて表示されるため、この環境（JST）に合わせて明示する。別地域では変更する。
+date_default_timezone_set('Asia/Tokyo');
+
 // ---- 置き場所（このファイルからの相対で解決） -------------------------------
 const LAUNCHER_DIR = __DIR__;
 $SC_ROOT   = dirname(__DIR__) . '/sc_145改';      // sc.exe とソースのあるフォルダ
