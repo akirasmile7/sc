@@ -51,6 +51,42 @@
   .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
   .hidden { display: none; }
   .note { color: var(--warn); font-size: 12px; }
+
+  /* 総合スコアメーター */
+  .score-wrap {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px; margin: 20px 0; display: flex; gap: 28px; align-items: center; flex-wrap: wrap;
+  }
+  .gauge { position: relative; width: 160px; height: 160px; flex: none; }
+  .gauge svg { transform: rotate(-90deg); }
+  .gauge .num {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .gauge .num b { font-size: 40px; line-height: 1; }
+  .gauge .num b small { font-size: 18px; }
+  .gauge .num span { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .score-body { flex: 1; min-width: 240px; }
+  .score-body h2 { border: 0; padding: 0; margin: 0 0 6px; font-size: 16px; }
+  .badge {
+    display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px;
+    font-weight: 600; margin-bottom: 10px;
+  }
+  .score-body p { color: var(--muted); margin: 0 0 12px; font-size: 13px; }
+  .bars { display: grid; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 120px 1fr 48px; align-items: center; gap: 10px; font-size: 12px; }
+  .bar-row .lab { color: var(--muted); }
+  .bar-track { background: var(--bg); border-radius: 999px; height: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .4s; }
+  .bar-row .pct { text-align: right; font-family: ui-monospace, monospace; }
+  .readout {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 12.5px;
+    background: #161d26; border: 1px solid var(--line);
+  }
+  .readout.good { border-color: #2f6b3a; }
+  .readout.warn { border-color: #6b5e1f; }
+  .readout.bad  { border-color: #6b2f2f; }
+  .readout b { color: var(--ink); }
   table.fp { border-collapse: collapse; font-family: ui-monospace, "Consolas", monospace; font-size: 12px; }
   table.fp td { padding: 2px 4px; }
   footer { color: var(--muted); font-size: 11px; padding: 24px; text-align: center; border-top: 1px solid var(--line); }
@@ -71,6 +107,26 @@
   </div>
 
   <div id="report" class="hidden">
+
+    <!-- 総合スコアメーター -->
+    <div class="score-wrap">
+      <div class="gauge">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="68" fill="none" stroke="#2d3540" stroke-width="14"/>
+          <circle id="gaugeArc" cx="80" cy="80" r="68" fill="none" stroke="#4fc3f7"
+                  stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="427" stroke-dashoffset="427"/>
+        </svg>
+        <div class="num"><b id="scoreNum">0<small>%</small></b><span>計測の品質スコア</span></div>
+      </div>
+      <div class="score-body">
+        <h2>この計測はどのくらい「使える」か</h2>
+        <span class="badge" id="scoreBadge">—</span>
+        <p id="scoreMsg">読み込んだ .dat の信号の強さと安定度から、鍵ビットの読み取りやすさを総合評価したものです（高いほど良い計測）。</p>
+        <div class="bars" id="scoreBars"></div>
+      </div>
+    </div>
+
     <div class="meta" id="meta"></div>
 
     <section>
@@ -81,6 +137,7 @@
         <span><span class="sw" style="background:#4fc3f7"></span>平均 ± 標準偏差</span>
         <span><span class="sw" style="background:#2d3540"></span>min〜max 範囲</span>
       </div>
+      <div class="readout" id="read1"></div>
     </section>
 
     <section>
@@ -92,6 +149,7 @@
         <span><span class="sw" style="background:#ff6b6b"></span>遅い側（相対的に長時間）</span>
         <span id="fpOut" style="font-family:ui-monospace,monospace;color:var(--ink)"></span>
       </div>
+      <div class="readout" id="read2"></div>
     </section>
 
     <section>
@@ -104,12 +162,14 @@
         <span><span class="sw" style="background:#ff6b6b"></span>遅い</span>
         <span class="note" id="heatNote"></span>
       </div>
+      <div class="readout" id="read3"></div>
     </section>
 
     <section>
       <h2>4. S/N・ノイズ指標</h2>
       <div class="desc">計測環境の良し悪しの判定材料。信号振幅（列平均の広がり）がノイズ（列内ばらつき）に対して大きいほど抽出しやすい。</div>
       <div class="meta" id="snr"></div>
+      <div class="readout" id="read4"></div>
     </section>
   </div>
 </main>
@@ -207,7 +267,93 @@ function render(d) {
     + card2("S/N 比", snr.toFixed(3), snr>=1?"var(--ok)":snr>=0.5?"var(--warn)":"var(--hot)",
         snr>=1?"抽出しやすい":snr>=0.5?"ぎりぎり":"ノイズ優勢・困難")
     + card("ベース分散 <small>(全値の標準偏差)</small>", (baseVar*1000).toFixed(1) + " <small>µs</small>");
+
+  // ===== 総合スコア（0-100%）と読み方 =====
+  computeScore({ rows, ncol, colMean, colStd, allVals, snr, signal, noise, gMin, gMax });
 }
+
+// --- 各サブスコアを 0..1 に正規化して重み付け平均 ---
+function computeScore(s) {
+  // (1) S/N スコア: snr=1 で満点、0.3未満はほぼ0
+  const snScore = clamp01((s.snr - 0.3) / (1.2 - 0.3));
+  // (2) ビット分離の明瞭さ: 列平均の差が「1サンプルの平均の不確かさ(SEM)」何個ぶんか。
+  //     列内ばらつきをサンプル数で割った SEM で測ることで、積算効果を反映する。
+  const thr = maxGapThreshold(s.colMean);
+  const sqrtN = Math.sqrt(s.rows.length);
+  const seps = s.colMean.map((m,i) => Math.abs(m - thr) / ((s.colStd[i] || 1e-9) / sqrtN));
+  const medSep = median(seps);                 // 典型的な分離度（SEM 単位）
+  const sepScore = clamp01(medSep / 3);        // 平均どうしが 3σ(SEM) 離れていれば満点
+  // (3) 外れ値の少なさ: スパイクが多いほど減点
+  const flat = [...s.allVals].sort((a,b)=>a-b);
+  const hiC = flat[Math.floor(flat.length*0.98)];
+  const cspan = (hiC - flat[Math.floor(flat.length*0.02)]) || 1;
+  const spikes = s.allVals.filter(v => v > hiC + cspan*0.5).length;
+  const spikeRate = spikes / s.allVals.length;
+  const cleanScore = clamp01(1 - spikeRate / 0.05);  // 5%超えで0
+  // (4) サンプル十分度: 多いほど安定（30行で7割、100行で満点目安）
+  const sampScore = clamp01((s.rows.length - 5) / (80 - 5));
+
+  const weights = [0.4, 0.3, 0.15, 0.15];
+  const parts = [snScore, sepScore, cleanScore, sampScore];
+  let total = parts.reduce((a,v,i) => a + v*weights[i], 0);
+  // S/N は鍵が読めるかの根幹。低いと他が良くても全体を引き下げる（天井キャップ）。
+  const cap = 0.25 + 0.75 * snScore;   // S/N=0 なら総合は最大25%、S/N満点でキャップ解除
+  total = Math.min(total, cap);
+  const pct = Math.round(total * 100);
+
+  // ゲージ
+  const circ = 427;
+  const col = pct>=60 ? "#51cf66" : pct>=35 ? "#ffd43b" : "#ff6b6b";
+  const arc = $("#gaugeArc");
+  arc.setAttribute("stroke", col);
+  arc.setAttribute("stroke-dashoffset", String(circ * (1 - total)));
+  $("#scoreNum").innerHTML = pct + "<small>%</small>";
+  $("#scoreNum").style.color = col;
+
+  const badge = $("#scoreBadge");
+  const verdict = pct>=60 ? ["良好","#143d1f","#51cf66"] : pct>=35 ? ["ぎりぎり","#3d3610","#ffd43b"] : ["困難","#3d1414","#ff6b6b"];
+  badge.textContent = "総合判定: " + verdict[0];
+  badge.style.background = verdict[1]; badge.style.color = verdict[2];
+  $("#scoreMsg").textContent = pct>=60
+    ? "信号がノイズに対して十分出ており、鍵ビットを読み取りやすい良い計測です。"
+    : pct>=35
+    ? "信号は出ていますが弱め。より多くのサンプル積算やオフライン再集計で安定させる余地があります。"
+    : "ノイズが信号を上回っています。この .dat 単体では分離が難しく、計測環境の見直しやサンプル追加が必要です。";
+
+  // サブスコアの内訳バー
+  const labels = [
+    ["S/N 比", snScore], ["ビット分離の明瞭さ", sepScore],
+    ["外れ値の少なさ", cleanScore], ["サンプル十分度", sampScore],
+  ];
+  $("#scoreBars").innerHTML = labels.map(([lab,v]) => {
+    const p = Math.round(v*100);
+    const c = p>=60?"#51cf66":p>=35?"#ffd43b":"#ff6b6b";
+    return `<div class="bar-row"><span class="lab">${lab}</span>`
+      + `<span class="bar-track"><span class="bar-fill" style="width:${p}%;background:${c}"></span></span>`
+      + `<span class="pct">${p}%</span></div>`;
+  }).join("");
+
+  // 各グラフの読み方
+  const slowCol = s.colMean.indexOf(Math.max(...s.colMean));
+  const fastCol = s.colMean.indexOf(Math.min(...s.colMean));
+  setReadout("#read1", snScore,
+    `最も遅い入力は <b>R${slowCol}</b>、最も速いのは <b>R${fastCol}</b>。縦棒（±std）が点（平均）の差より大きいと、ノイズが信号を覆っている状態です（＝この計測はまさにそれ）。`);
+  setReadout("#read2", sepScore,
+    `しきい値から大きく離れた棒ほど判定が確か。多くの棒が0付近に集まっていると、その列の 0/1 は不確かです。右の fp は暫定の推定値で、確信度は「ビット分離の明瞭さ ${Math.round(sepScore*100)}%」が目安。`);
+  setReadout("#read3", cleanScore,
+    spikes ? `<b>${spikes}個</b>の赤いスパイク（外れ値）があります。縦に揃ったスジが無く点がバラけていれば、鍵依存の信号がまだ埋もれている合図です。`
+           : `はっきりした外れ値はありません。縦に揃った色のスジが見えれば、それが鍵依存の信号です。`);
+  setReadout("#read4", snScore,
+    `S/N が <b>1.0</b> を超えると「抽出しやすい」。この計測は <b>${s.snr.toFixed(2)}</b> で、${s.snr>=1?"十分":"1 未満＝ノイズ優勢"}。改善するには低レイテンシなリーダ・多数回積算・オフライン再集計が有効です。`);
+}
+
+function setReadout(sel, score, html) {
+  const el = $(sel);
+  el.className = "readout " + (score>=0.6?"good":score>=0.35?"warn":"bad");
+  el.innerHTML = "📖 読み方: " + html;
+}
+
+function clamp01(x){ return Math.max(0, Math.min(1, x)); }
 
 function card(k,v){ return `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
 function card2(k,v,color,note){ return `<div class="card"><div class="k">${k}</div><div class="v" style="color:${color}">${v}</div><div class="k" style="color:${color}">${note}</div></div>`; }
