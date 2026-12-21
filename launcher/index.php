@@ -189,6 +189,14 @@ $datFiles = array_keys(list_dat_files());
       <div class="progressInfo"><span id="progressLabel">進捗</span><span id="progressCount"></span></div>
       <div class="progressTrack"><div class="progressFill" id="progressFill"></div></div>
     </div>
+    <!-- R-test の途中経過。完了を待たず、カード番号・世代・ラウンド・確定済み subkey を常時更新する。
+         ここを見て「このまま待つか／止めてオプションを変えるか」を判断できるようにする。 -->
+    <div class="extractionStatus" id="extractionStatus" hidden>
+      <div class="exRow"><span class="exLabel">カード</span><span id="exCardId" class="exVal">—</span><span id="exGeneration" class="exBadge"></span></div>
+      <div class="exRow"><span class="exLabel">ラウンド</span><span id="exRound" class="exVal">—</span></div>
+      <div class="exRow"><span class="exLabel">確定サブキー</span><span id="exSubkeys" class="exVal exMono">—</span></div>
+      <div class="exRow" id="exReversedRow" hidden><span class="exLabel">復元鍵</span><span id="exReversed" class="exVal exMono exStrong">—</span></div>
+    </div>
   </section>
 
   <!-- 結果サマリ（完了時に大きく出す） -->

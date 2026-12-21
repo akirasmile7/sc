@@ -64,12 +64,21 @@ if ($pid !== null && $exitCode === null) {
     }
 }
 
+// R-test（カード使用）ジョブなら、実行中・完了を問わず console.out を多めに tail して
+// 進捗（カードID・世代・現時点までの subkey）を読み取る。完了していれば同じ内容から
+// 最終結果を判定して DB に一度だけ記録する。
+$progress = null;
+$consoleOutForProgress = null;
+if (!empty($meta['needsCard'])) {
+    $consoleOutForProgress = tail_file($jobDir . '/console.out', 262144);
+    $progress = parse_live_progress($consoleOutForProgress);
+}
+
 if ($exitCode !== null) {
     $state = ($exitCode === 'launch-failed') ? 'error' : 'done';
     // R-test（カード使用）が完了していれば、抽出結果を一度だけ DB に記録する。
-    if ($state === 'done' && !empty($meta['needsCard'])) {
-        $consoleOut = tail_file($jobDir . '/console.out', 262144);
-        $result = parse_extraction_result($consoleOut);
+    if ($state === 'done' && !empty($meta['needsCard']) && $consoleOutForProgress !== null) {
+        $result = parse_extraction_result($consoleOutForProgress);
         if ($result !== null) {
             record_extraction_result($jobId, $result);
         }
@@ -124,6 +133,7 @@ json_out([
     'stdout'   => tail_file($jobDir . '/console.out'),
     'stderr'   => tail_file($jobDir . '/console.err'),
     'produced' => $produced,
+    'progress' => $progress, // カードID・世代・現時点までの subkey（R-test のみ、null可）
     'meta'     => [
         'mode'      => $meta['mode'] ?? '',
         'summary'   => $meta['summary'] ?? '',

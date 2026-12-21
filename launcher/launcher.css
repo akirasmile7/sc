@@ -99,6 +99,22 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .progressTrack { height: 10px; background: #0d1117; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .progressFill { height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
 
+/* 抽出の途中経過（カード番号・世代・ラウンド・確定済み subkey） */
+.extractionStatus {
+  padding: 14px 18px 16px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.extractionStatus.is-success { background: #3fb95014; }
+.exRow { display: flex; align-items: baseline; gap: 10px; font-size: 13px; }
+.exLabel { flex: 0 0 90px; color: var(--muted); }
+.exVal { font-family: var(--mono); }
+.exVal.exMono { word-break: break-all; }
+.exVal.exStrong { font-size: 16px; font-weight: 700; color: var(--ok); }
+.exBadge {
+  font-family: var(--mono); font-size: 11px; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 4px; padding: 1px 6px;
+}
+
 /* 結果サマリ */
 .resultPanel { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok) inset; }
 .resultPanel.is-error { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger) inset; }

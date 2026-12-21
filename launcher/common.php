@@ -366,6 +366,60 @@ function extractions_db(): ?PDO
 }
 
 /**
+ * 実行中ジョブの console.out から、今わかっている範囲の進捗を読み取る（ジョブ完了を待たない）。
+ * ラウンドが進むたびに確定した subkey を提示し、ユーザーが「このまま待つか、止めて
+ * オプションを変えるか」を途中で判断できるようにするための軽量パーサー。
+ * 戻り値: ['round'=>int,'subkeys'=>string[],'reversedKey'=>?string,'success'=>bool,'cardId'=>?string,'generation'=>?string]
+ *         何も読み取れなければ null。
+ */
+function parse_live_progress(string $consoleOut): ?array
+{
+    if ($consoleOut === '') return null;
+
+    $cardId = null;
+    $generation = null;
+    if (preg_match('/Card ID:\s*([0-9A-Za-z-]+)\s*\[([0-9A-Za-z]+)\]/', $consoleOut, $m)) {
+        $cardId = $m[1];
+        $generation = $m[2];
+    }
+
+    // 何ラウンド目まで開始したか（"======== Nth round" / "1st round" 等の見出し数）
+    $round = preg_match_all('/^========\s*\S+\s*round/mi', $consoleOut);
+
+    // 完了していれば最終行（subkey/protocol/reversed）を優先
+    if (preg_match('/^\s*subkey:\s*([0-9a-fA-F ]+)\r?\nprotocol:\s*([0-9a-fA-F]+)\r?\nreversed:\s*([0-9a-fA-F]+)/m', $consoleOut, $m)) {
+        $subkeys = preg_split('/\s+/', trim($m[1]), -1, PREG_SPLIT_NO_EMPTY);
+        return [
+            'round'       => $round,
+            'subkeys'     => array_map('strtolower', $subkeys),
+            'reversedKey' => strtolower($m[3]),
+            'success'     => true,
+            'cardId'      => $cardId,
+            'generation'  => $generation,
+        ];
+    }
+
+    // 途中経過: 直近の "# subkey: xx yy" 行（その時点までに確定した分）
+    // CRLF 改行でも拾えるよう、行末は \r? を明示する（$ だけだと \r が残りマッチしない）。
+    $subkeys = [];
+    if (preg_match_all('/^#\s*subkey:\s*([0-9a-fA-F ]+?)\r?$/m', $consoleOut, $mm)) {
+        $last = trim(end($mm[1]));
+        if ($last !== '') $subkeys = preg_split('/\s+/', $last, -1, PREG_SPLIT_NO_EMPTY);
+    }
+
+    if ($round === 0 && !$subkeys && $cardId === null) return null;
+
+    return [
+        'round'       => $round,
+        'subkeys'     => array_map('strtolower', $subkeys),
+        'reversedKey' => null,
+        'success'     => false,
+        'cardId'      => $cardId,
+        'generation'  => $generation,
+    ];
+}
+
+/**
  * ジョブの console.out から抽出結果を読み取る。
  * 戻り値: ['cardId'=>?string,'generation'=>?string,'protocol'=>?string,
  *          'subkeys'=>string[],'reversedKey'=>?string,'success'=>bool] / 判定不能なら null
@@ -399,8 +453,9 @@ function parse_extraction_result(string $consoleOut): ?array
     }
 
     // 失敗（ブルートフォース失敗等）。途中まで確定した subkey があれば拾う（"# subkey: xx xx" 行、無ければ空）。
+    // CRLF 改行でも拾えるよう、行末は \r? を明示する（$ だけだと \r が残りマッチしない）。
     $partial = [];
-    if (preg_match_all('/^#\s*subkey:\s*([0-9a-fA-F ]+)$/m', $consoleOut, $mm)) {
+    if (preg_match_all('/^#\s*subkey:\s*([0-9a-fA-F ]+?)\r?$/m', $consoleOut, $mm)) {
         $last = trim(end($mm[1]));
         if ($last !== '') $partial = preg_split('/\s+/', $last, -1, PREG_SPLIT_NO_EMPTY);
     }

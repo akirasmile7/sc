@@ -138,6 +138,33 @@ function updateProgress(stdoutRaw) {
   $('#progressFill').style.width = total ? Math.round((cur / total) * 100) + '%' : '0%';
 }
 
+// ---- 抽出の途中経過（カード番号・世代・ラウンド・確定済み subkey） ----
+// ジョブ完了を待たず、ポーリングのたびに「今どこまで分かっているか」を表示する。
+function updateExtractionStatus(progress) {
+  const wrap = $('#extractionStatus');
+  if (!progress || (!progress.cardId && !progress.round && !progress.subkeys.length)) {
+    wrap.hidden = true;
+    return;
+  }
+  wrap.hidden = false;
+  $('#exCardId').textContent = progress.cardId || '—';
+  const gen = $('#exGeneration');
+  if (progress.generation) { gen.textContent = '[' + progress.generation + ']'; gen.hidden = false; }
+  else { gen.hidden = true; }
+  $('#exRound').textContent = progress.round ? progress.round + ' 回目' : '—';
+  $('#exSubkeys').textContent = progress.subkeys.length ? progress.subkeys.join(' ') : '（まだ確定なし）';
+
+  const reversedRow = $('#exReversedRow');
+  if (progress.success && progress.reversedKey) {
+    reversedRow.hidden = false;
+    $('#exReversed').textContent = progress.reversedKey;
+    wrap.classList.add('is-success');
+  } else {
+    reversedRow.hidden = true;
+    wrap.classList.remove('is-success');
+  }
+}
+
 // ---- 結果抽出 ----
 function extractResult(stdout, stderr, exitCode, state) {
   const text = renderConsole(stdout);
@@ -224,6 +251,7 @@ async function run() {
   $('#stderr').textContent = ''; $('#stderr').hidden = true; $('#stderrHead').hidden = true;
   $('#produced').innerHTML = '<li class="empty">まだありません。</li>';
   $('#progressWrap').hidden = true;
+  $('#extractionStatus').hidden = true;
   currentPid = null;
 
   setBusy(true);
@@ -292,6 +320,7 @@ function updateLive(j) {
   }
 
   updateProgress(j.stdout || '');
+  updateExtractionStatus(j.progress || null);
 
   if (j.state === 'running' || j.state === 'starting') setBanner('running');
   else if (j.state === 'finishing') setBanner('finishing');
