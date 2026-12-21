@@ -52,6 +52,21 @@
   .hidden { display: none; }
   .note { color: var(--warn); font-size: 12px; }
 
+  /* sc.exe 抽出結果バナー */
+  .extract-banner {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px 16px; border-radius: 10px; margin-bottom: 16px;
+    border: 1px solid #2d3540; border-left-width: 6px; background: #19222c;
+  }
+  .extract-banner .eb-dot { width: 14px; height: 14px; border-radius: 50%; background: #6b7785; margin-top: 4px; flex: 0 0 auto; }
+  .extract-banner .eb-title { font-weight: 700; font-size: 15px; }
+  .extract-banner .eb-key { font-family: ui-monospace, Consolas, monospace; font-size: 22px; font-weight: 700; word-break: break-all; margin: 4px 0; }
+  .extract-banner .eb-sub { font-size: 12.5px; color: var(--muted); word-break: break-all; }
+  .eb-success { border-left-color: #35c46a; } .eb-success .eb-dot { background: #35c46a; } .eb-success .eb-key { color: #35c46a; }
+  .eb-partial { border-left-color: #4fc3f7; } .eb-partial .eb-dot { background: #4fc3f7; } .eb-partial .eb-key { color: #4fc3f7; }
+  .eb-fail    { border-left-color: #ff5252; } .eb-fail .eb-dot { background: #ff5252; } .eb-fail .eb-key { color: #ff5252; }
+  .eb-unknown { border-left-color: #6b7785; } .eb-unknown .eb-dot { background: #6b7785; }
+
   /* 総合スコアメーター */
   .score-wrap {
     background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
@@ -99,14 +114,25 @@
 </header>
 <main>
   <div id="drop">
-    <input type="file" id="file" accept=".dat,.txt,text/plain">
+    <input type="file" id="file" accept=".dat,.txt,text/plain" multiple>
     <div><strong>.dat ファイルをここにドラッグ＆ドロップ</strong>（またはクリックして選択）</div>
     <div style="margin-top:8px; font-size:12px;">
-      例: <code>sc_145改/50043505750/p0-1st.dat</code> — 各行1サンプル・33列（入力R別の応答時間 ms）
+      例: <code>sc_145改/50043505750/p0-1st.dat</code> — 各行1サンプル・33列（入力R別の応答時間 ms）<br>
+      💡 同名の <code>.txt</code> も一緒にドロップすると、<strong>sc.exe が実際に鍵を抽出できたか</strong>を表示します。
     </div>
   </div>
 
   <div id="report" class="hidden">
+
+    <!-- sc.exe 抽出結果（本当の成否。品質スコアとは別物） -->
+    <div class="extract-banner" id="extractBanner">
+      <span class="eb-dot" id="ebDot"></span>
+      <div class="eb-body">
+        <div class="eb-title" id="ebTitle">sc.exe 抽出結果</div>
+        <div class="eb-key" id="ebKey"></div>
+        <div class="eb-sub" id="ebSub"></div>
+      </div>
+    </div>
 
     <!-- 総合スコアメーター -->
     <div class="score-wrap">
@@ -184,15 +210,77 @@ const $ = s => document.querySelector(s);
 const drop = $("#drop"), fileInput = $("#file"), report = $("#report");
 
 drop.addEventListener("click", () => fileInput.click());
-fileInput.addEventListener("change", e => { if (e.target.files[0]) readFile(e.target.files[0]); });
+fileInput.addEventListener("change", e => handleFiles(e.target.files));
 ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("hover"); }));
 ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("hover"); }));
-drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+drop.addEventListener("drop", e => { e.preventDefault(); handleFiles(e.dataTransfer.files); });
 
-function readFile(file) {
-  const r = new FileReader();
-  r.onload = () => parseAndRender(r.result, file.name);
-  r.readAsText(file);
+// 直近の .txt 抽出結果（.dat 描画時に併用）
+let lastExtraction = null;
+
+// 複数ファイル対応: .dat を描画し、.txt があれば抽出結果として解析。
+function handleFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const datFile = files.find(f => /\.dat$/i.test(f.name));
+  const txtFile = files.find(f => /\.txt$/i.test(f.name));
+
+  const readText = (file) => new Promise(res => {
+    const r = new FileReader(); r.onload = () => res(r.result); r.readAsText(file);
+  });
+
+  // 取り違え防止: 今回のドロップに .txt が無ければ、以前の抽出結果は使わない。
+  const jobs = [];
+  if (txtFile) jobs.push(readText(txtFile).then(t => { lastExtraction = parseExtraction(t); }));
+  else lastExtraction = null;
+  Promise.all(jobs).then(() => {
+    if (datFile) {
+      readText(datFile).then(t => parseAndRender(t, datFile.name));
+    } else if (txtFile && !report.classList.contains("hidden")) {
+      // .dat は既に表示中 → バナーだけ更新
+      renderExtractBanner(lastExtraction, null);
+    } else if (txtFile) {
+      alert(".txt だけでは可視化できません。対応する .dat も一緒に選んでください（抽出結果のみ読み込みました）。");
+    }
+  });
+}
+
+// ---- .txt ログから抽出結果を判定 ----
+function parseExtraction(txt) {
+  const lines = txt.split(/\r?\n/).map(l => {
+    l = l.replace(/\r+$/, ""); const i = l.lastIndexOf("\r"); return (i >= 0 ? l.slice(i+1) : l).trim();
+  }).filter(Boolean);
+  const reversed = lines.filter(l => /^reversed:/i.test(l)).pop();
+  const subkeyLine = lines.filter(l => /^subkey:/i.test(l)).pop();
+  const extractions = lines.filter(l => /\s->\s/.test(l));
+  const invalid = lines.some(l => /invalid key/i.test(l));
+  const failed = lines.some(l => /->\s*failed/i.test(l));
+  const favorable = lines.map(l => l.match(/(\d+)\s+favorable fingerprints/i)).filter(Boolean).pop();
+
+  let status = "unknown";
+  if (reversed) status = "success";
+  else if (subkeyLine || extractions.some(l => /->\s*[0-9a-f]{8}/i.test(l))) status = "partial";
+  else if (invalid || failed || (favorable && +favorable[1] === 0)) status = "fail";
+
+  return {
+    status,
+    reversed: reversed ? reversed.replace(/^reversed:\s*/i, "") : "",
+    subkeys: subkeyLine ? subkeyLine.replace(/^subkey:\s*/i, "") : "",
+    extractions,
+  };
+}
+
+// ---- .dat ヘッダ内の # subkey: から復元済み数を拾う ----
+function datSubkeyHint(text) {
+  const subs = [];
+  for (const ln of text.split(/\r?\n/)) {
+    const m = ln.trim().match(/^#\s*subkey:\s*(.+)$/i);
+    if (m) subs.push(m[1].trim().split(/\s+/).filter(Boolean));
+  }
+  if (!subs.length) return null;
+  // 最も多くのサブキーを含む行
+  subs.sort((a, b) => b.length - a.length);
+  return subs[0];
 }
 
 // ---- parse ----
@@ -215,7 +303,54 @@ function parseAndRender(text, name) {
 
   // normalize to common column count
   const ncol = Math.max(...rows.map(r => r.length));
+  const datHint = datSubkeyHint(text);
   render({ name, header, rows, ncol });
+  renderExtractBanner(lastExtraction, datHint);
+}
+
+// ---- 抽出結果バナーの描画 ----
+// ext: parseExtraction() の結果（.txt 由来、無ければ null）
+// datHint: .dat ヘッダの # subkey: から得たサブキー配列（無ければ null）
+function renderExtractBanner(ext, datHint) {
+  const banner = $("#extractBanner"), dot = $("#ebDot");
+  const title = $("#ebTitle"), key = $("#ebKey"), sub = $("#ebSub");
+  banner.className = "extract-banner eb-unknown";
+  key.textContent = ""; sub.textContent = "";
+
+  if (ext && ext.status === "success") {
+    banner.className = "extract-banner eb-success";
+    title.textContent = "✅ sc.exe は鍵を抽出できました";
+    key.textContent = "復元された鍵: " + ext.reversed;
+    sub.textContent = (ext.subkeys ? "サブキー: " + ext.subkeys + "　" : "")
+      + "（品質スコアが低くても、積算＋統計処理で抽出に成功しています）";
+    return;
+  }
+  if (ext && ext.status === "partial") {
+    banner.className = "extract-banner eb-partial";
+    title.textContent = "◐ 一部のサブキーを抽出（鍵の復元は未完）";
+    if (ext.subkeys) key.textContent = "サブキー: " + ext.subkeys;
+    sub.textContent = "このラウンド分までは抽出済み。全4ラウンドそろうと鍵が復元されます。";
+    return;
+  }
+  if (ext && ext.status === "fail") {
+    banner.className = "extract-banner eb-fail";
+    title.textContent = "✖ この計測からは抽出できませんでした";
+    sub.textContent = "favorable fingerprint が得られなかったか、総当たりに失敗。サンプルを増やすか再計測を。";
+    return;
+  }
+
+  // .txt が無い → .dat ヘッダのヒントだけ表示
+  if (datHint && datHint.length) {
+    banner.className = "extract-banner eb-partial";
+    title.textContent = "◐ この .dat までに " + datHint.length + " 個のサブキーが復元済み";
+    key.textContent = "既知サブキー: " + datHint.join(" ");
+    sub.textContent = "これは .dat ヘッダ (# subkey:) の情報です。確定した抽出結果（復元鍵）を見るには、同名の .txt も一緒にドロップしてください。";
+    return;
+  }
+
+  // 情報なし
+  title.textContent = "sc.exe 抽出結果: 不明";
+  sub.textContent = "同名の .txt ログも一緒にドロップすると、この計測から実際に鍵を抽出できたかを表示します。";
 }
 
 // ---- stats helpers ----
