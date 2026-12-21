@@ -117,8 +117,8 @@ function build_argv(array $in): array
         return [false, [], ['不明なモードです。'], ''];
     }
 
-    // ---- 共通: R-test 計測 / 再集計 で使うサンプリング系オプション ----
-    $addRtestOptions = function (array $in, array &$argv, array &$errors): void {
+    // ---- 計測専用オプション（-C/-w/-n/-m/-b）。-I とは併用できないので R-test のみ。 ----
+    $addMeasurementOptions = function (array $in, array &$argv, array &$errors): void {
         // -C コマンド 0/1/2
         $C = (string)($in['C'] ?? '0');
         if (!in_array($C, ['0', '1', '2'], true)) {
@@ -141,17 +141,6 @@ function build_argv(array $in): array
         if ($C !== '0' && preg_match('/^[0-9a-fA-F]{4}$/', $w)) {
             $argv[] = '-w';
             $argv[] = strtolower($w);
-        }
-
-        // -p プロトコル（1〜2桁hex）任意
-        $p = trim((string)($in['p'] ?? ''));
-        if ($p !== '') {
-            if (!preg_match('/^[0-9a-fA-F]{1,2}$/', $p)) {
-                $errors[] = '-p（プロトコル）は 1〜2 桁の16進です。';
-            } else {
-                $argv[] = '-p';
-                $argv[] = strtolower($p);
-            }
         }
 
         // -n コマンド数/テスト（1..100000）任意
@@ -184,6 +173,20 @@ function build_argv(array $in): array
             } else {
                 $argv[] = '-m';
                 $argv[] = $m;
+            }
+        }
+    };
+
+    // ---- 解析系オプション（-p/-t/-x/-v + 単純フラグ）。R-test と再集計の両方で有効。 ----
+    $addAnalysisOptions = function (array $in, array &$argv, array &$errors): void {
+        // -p プロトコル（1〜2桁hex）任意
+        $p = trim((string)($in['p'] ?? ''));
+        if ($p !== '') {
+            if (!preg_match('/^[0-9a-fA-F]{1,2}$/', $p)) {
+                $errors[] = '-p（プロトコル）は 1〜2 桁の16進です。';
+            } else {
+                $argv[] = '-p';
+                $argv[] = strtolower($p);
             }
         }
 
@@ -231,7 +234,8 @@ function build_argv(array $in): array
     switch ($mode) {
         case 'rtest': // R-test 計測（カード必要）
             $needsCard = true;
-            $addRtestOptions($in, $argv, $errors);
+            $addMeasurementOptions($in, $argv, $errors);
+            $addAnalysisOptions($in, $argv, $errors);
 
             // 任意: 既知サブキー（位置引数, 8桁hex, 最大4個）
             $subkeys = parse_hex_list($in['subkeys'] ?? '', 8, 8, 4, $errors, '既知サブキー');
@@ -244,12 +248,12 @@ function build_argv(array $in): array
             if (!isset($datMap[$sel])) {
                 $errors[] = '再集計する .dat を一覧から選んでください。';
             } else {
-                // -I は sc_145改/ を作業ディレクトリに走らせるため、そこからの相対か絶対を渡す。
+                // -I は sc_145改/ を作業ディレクトリに走らせるため絶対パスを渡す。
                 $argv[] = '-I';
                 $argv[] = $datMap[$sel]; // 検証済みの実パス（絶対）
             }
-            // 再集計でも解析系オプションは効く
-            $addRtestOptions($in, $argv, $errors);
+            // 再集計では -C を付けない（-I と併用不可）。解析系のみ有効。
+            $addAnalysisOptions($in, $argv, $errors);
             break;
 
         case 'extract': // -E サブキー抽出（fp-code, カード不要）

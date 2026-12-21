@@ -57,8 +57,8 @@ $datFiles = array_keys(list_dat_files());
   <section class="panel">
     <h2>2. オプション</h2>
 
-    <!-- R-test / 再集計 共通のサンプリング系 -->
-    <div class="group" data-modes="rtest recount">
+    <!-- 計測専用（-I と併用できない / カードへのコマンド指定） -->
+    <div class="group" data-modes="rtest">
       <div class="field">
         <label>-C コマンド</label>
         <select name="C">
@@ -72,10 +72,6 @@ $datFiles = array_keys(list_dat_files());
         <input type="text" name="w" maxlength="4" placeholder="例: 00ff">
       </div>
       <div class="field">
-        <label>-p プロトコル (1〜2桁hex)</label>
-        <input type="text" name="p" maxlength="2" placeholder="任意">
-      </div>
-      <div class="field">
         <label>-n コマンド数/テスト</label>
         <input type="text" name="n" placeholder="既定 1">
       </div>
@@ -86,6 +82,18 @@ $datFiles = array_keys(list_dat_files());
           <option value="0">0 = Each-One</option>
           <option value="1">1 = Batch</option>
         </select>
+      </div>
+      <div class="field adv">
+        <label>-b ブロック数 <span class="warn">（不明なら空欄）</span></label>
+        <input type="text" name="b" placeholder="任意">
+      </div>
+    </div>
+
+    <!-- R-test / 再集計 共通の解析系（-I と併用可） -->
+    <div class="group" data-modes="rtest recount">
+      <div class="field">
+        <label>-p プロトコル (1〜2桁hex)</label>
+        <input type="text" name="p" maxlength="2" placeholder="任意">
       </div>
       <div class="field">
         <label>-t スコアしきい値</label>
@@ -98,10 +106,6 @@ $datFiles = array_keys(list_dat_files());
       <div class="field">
         <label>-v 詳細表示 (a/p/f/g)</label>
         <input type="text" name="v" maxlength="4" placeholder="例: apf">
-      </div>
-      <div class="field adv">
-        <label>-b ブロック数 <span class="warn">（不明なら空欄）</span></label>
-        <input type="text" name="b" placeholder="任意">
       </div>
       <div class="flags">
         <label><input type="checkbox" name="one_round"> -1 1ラウンドのみ</label>
