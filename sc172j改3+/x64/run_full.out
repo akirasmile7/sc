@@ -1,0 +1,671 @@
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+======== 1st round ( 1st time )
+
+160 samples has been acquired
+127 fingerprints has been appeared
+10 favorable fingerprints has been extracted
+  #1  0010-0100-0101-0010-1000-0100-0101-1011-0 1KTr6s 0.154 [ 2.136] 19
+  #2  0010-0000-1101-0110-0010-0100-0100-1000-0 1CZ53w 0.115 [ 0.527] 6
+  #3  0110-0100-1101-0111-0011-0110-1101-1011-0 3gzSOU 0.086 [ 0.454] 9
+  #4  0110-0100-1101-0111-0010-0100-1101-1010-0 3gzPzo 0.099 [ 0.439] 9
+  #5  0110-0100-1101-0111-1011-1110-1101-1011-1 3gzkVb 0.105 [ 0.391] 6
+  #6  0010-0100-1101-0010-1000-0100-0101-1011-0 1LcFd8 0.083 [ 0.362] 9
+  #7  0010-0000-1101-0110-0010-1100-0100-1000-0 1CZ680 0.112 [ 0.311] 5
+  #8  0110-0100-1101-0111-0010-0110-1101-1010-0 3gzQGK 0.103 [ 0.296] 5
+  #9  0110-0100-1101-0111-0010-0111-1101-1010-0 3gzQOa 0.093 [ 0.263] 4
+  #10 0110-0100-1101-0110-0010-0110-1101-1011-0 3gysAI 0.061 [ 0.254] 7
+
+**** fingerprints narrow-down phase ( we have 160 samples )
+narrow downed to 25 fingerprint(s).
+
+  #1  0010-0100-0101-0010-1000-0100-0101-1011-0 1KTr6s [ 3.778] 34   94.7%
+  #2  0010-0100-1101-0011-1000-1100-1101-1011-0 1LcorO [ 4.208] 41    2.7%
+  #3  0010-0100-0101-0010-1000-0100-1101-1011-0 1KTrB0 [ 2.698] 37    2.7%
+
+Began brute-force loop. Please be patient.
+1KTr6s -> failed
+
+
+======== 1st round ( 2nd time )
+
+177 samples has been acquired
+108 fingerprints has been appeared
+10 favorable fingerprints has been extracted
+  #1  0000-0100-1101-0001-1001-0100-0101-1011-0 0AwQMg 0.151 [ 2.122] 22
+  #2  1100-0100-1001-0111-1101-0000-1101-1001-1 7CQWXb 0.176 [ 0.836] 6
+  #3  1110-0110-1101-0001-1101-0100-0101-1011-0 8S9K3q 0.065 [ 0.726] 14
+  #4  1100-0100-1101-0001-1001-0100-0101-1011-0 7CwI9m 0.098 [ 0.619] 18
+  #5  1101-0100-1001-0111-1101-0010-1101-1001-1 7mlBSN 0.140 [ 0.565] 6
+  #6  1110-0100-1101-0001-1001-0100-0101-1011-1 8NbbSJ 0.089 [ 0.542] 9
+  #7  1100-0100-1101-0001-1001-0100-0101-1011-1 7CwI9n 0.084 [ 0.412] 5
+  #8  1110-0110-1101-0001-1101-0100-0101-1011-1 8S9K3r 0.094 [ 0.336] 4
+  #9  0100-0100-1001-0001-1001-0000-1101-1001-1 2VhqEd 0.074 [ 0.279] 4
+  #10 1100-0100-1100-0001-1001-0100-0101-1011-0 7CnUak 0.078 [ 0.220] 5
+
+**** fingerprints narrow-down phase ( we have 337 samples )
+unstable.
+
+
+======== 1st round ( 3rd time )
+
+93 samples has been acquired
+94 fingerprints has been appeared
+2 favorable fingerprints has been extracted
+  #1  1001-0110-1101-1011-1001-0111-0111-1111-0 5WZPgc 0.201 [ 2.073] 22
+  #2  1101-0010-1011-0011-1001-1100-1101-1011-0 7iSsvG 0.113 [ 0.263] 3
+
+**** fingerprints narrow-down phase ( we have 430 samples )
+narrow downed to 5 fingerprint(s).
+
+  #1  0000-0100-1101-0011-1000-0100-0101-1011-0 0AxUQg [46.173] 286  93.7%
+  #2  0000-0100-1101-0011-1001-0100-0101-1011-0 0AxWYo [32.519] 241   4.2%
+  #3  0000-0100-1101-0010-1000-0100-0101-1011-0 0AwwKc [26.553] 196   2.1%
+
+fingerprint is not same as previous. ( 0AxUQg != 1LcnjC )
+
+
+======== 1st round ( 4th time )
+
+81 samples has been acquired
+80 fingerprints has been appeared
+1 favorable fingerprints has been extracted
+  #1  0000-0100-1101-0011-1001-0101-0101-1111-0 0AxWhC 0.173 [ 2.317] 20
+
+**** fingerprints narrow-down phase ( we have 511 samples )
+narrow downed to 6 fingerprint(s).
+
+  #1  0000-0100-1101-0011-1000-0100-0101-1011-0 0AxUQg [66.569] 387  85.4%
+  #2  0000-0100-1101-0011-1001-0100-0101-1011-0 0AxWYo [46.281] 286  11.5%
+  #3  0000-0100-1101-0001-1000-0100-0101-1011-0 0AwOEY [56.689] 346   3.1%
+
+0AxUQg -> 3f897501 (cached)
+processing time 00:34:02
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501
+======== 2nd round ( 1st time )
+
+134 samples has been acquired
+84 fingerprints has been appeared
+1 favorable fingerprints has been extracted
+  #1  0100-0011-0001-1010-1000-0111-0110-0000-1 2SNaID 0.144 [ 2.104] 23
+
+**** fingerprints narrow-down phase ( we have 134 samples )
+narrow downed to 21 fingerprint(s).
+
+  #1  0100-0011-0001-1010-1000-0111-0110-0000-1 2SNaID [ 2.820] 29   66.7%
+  #2  0100-0011-0001-1010-1000-0110-0110-0000-1 2SNa9x [ 2.483] 25   23.2%
+  #3  0100-0011-0001-1000-1000-0111-0110-0000-1 2SMU65 [ 3.671] 32   10.1%
+
+appearance rate is less than threshold. ( 66.7% < 68.2% )
+
+
+======== 2nd round ( 2nd time )
+
+167 samples has been acquired
+118 fingerprints has been appeared
+5 favorable fingerprints has been extracted
+  #1  0000-0101-1001-1010-1000-1111-0010-0000-0 0CixKS 0.147 [ 2.005] 17
+  #2  0001-0101-1001-1011-1000-1111-0110-0000-0 0n4A6q 0.089 [ 0.487] 15
+  #3  0001-0101-1001-1011-1100-1111-1110-0000-0 0n4IhU 0.108 [ 0.264] 4
+  #4  0001-0101-1001-1010-1000-1111-0110-0001-0 0n3c0o 0.097 [ 0.244] 4
+  #5  0001-0101-1001-1010-1100-0000-1110-0000-0 0n3ibY 0.061 [ 0.159] 3
+
+**** fingerprints narrow-down phase ( we have 301 samples )
+narrow downed to 17 fingerprint(s).
+
+  #1  0100-0111-1001-1010-1000-1111-0110-0000-1 2cbA2b [11.676] 111  71.1%
+  #2  0100-0111-1001-1010-1000-1111-0110-0000-0 2cbA2a [10.473] 102  23.7%
+  #3  0101-0111-1001-1010-1000-1111-0110-0000-1 3Cvogr [ 8.179] 87    5.3%
+
+fingerprint is not same as previous. ( 2cbA2b != 2SNaID )
+
+
+======== 2nd round ( 3rd time )
+
+182 samples has been acquired
+103 fingerprints has been appeared
+4 favorable fingerprints has been extracted
+  #1  0100-0111-1000-1010-1000-0111-0110-1000-1 2cSLPl 0.136 [ 2.164] 28
+  #2  0100-0111-1000-1010-1000-1111-0110-1010-1 2cSMTt 0.111 [ 0.775] 10
+  #3  0100-0111-1000-0010-1000-0111-0110-1000-1 2cNwdF 0.094 [ 0.409] 13
+  #4  0100-0111-1000-0010-1010-0111-0110-1000-1 2cO0tV 0.095 [ 0.388] 10
+
+**** fingerprints narrow-down phase ( we have 483 samples )
+narrow downed to 10 fingerprint(s).
+
+  #1  0100-0111-1001-1010-1000-1111-0110-0000-1 2cbA2b [31.495] 269  58.5%
+  #2  0100-0111-1001-1010-1000-1111-0110-1000-1 2cbA2r [33.614] 255  28.0%
+  #3  0100-0111-1001-1010-1000-0111-0110-0000-1 2cb8yX [29.879] 246  13.4%
+
+Began brute-force loop. Please be patient.
+2cbA2b -> aed43da8
+processing time 00:32:10
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501 aed43da8
+======== 3rd round ( 1st time )
+
+272 samples has been acquired
+135 fingerprints has been appeared
+8 favorable fingerprints has been extracted
+  #1  0010-0010-1110-0011-1100-0010-1010-0101-1 1HE9Vb 0.103 [ 2.026] 37
+  #2  0000-0011-1100-1010-1100-0010-1010-0101-1 08bsnz 0.134 [ 1.040] 12
+  #3  0010-0111-1110-1011-1101-0110-1010-0101-1 1SeY9r 0.183 [ 0.912] 6
+  #4  0010-0011-1100-0011-1100-0010-1010-0101-1 1JDLQ3 0.090 [ 0.746] 22
+  #5  0000-0010-1100-1010-1100-0110-1010-0001-1 06L6IN 0.114 [ 0.554] 8
+  #6  0010-0111-1100-1011-1101-0110-1010-0101-1 1SMx1n 0.122 [ 0.499] 8
+  #7  0010-0011-1110-1011-1100-0010-1010-0101-1 1JZLKd 0.056 [ 0.394] 15
+  #8  0000-0010-1100-1010-1100-0110-1010-0011-1 06L6IR 0.080 [ 0.197] 4
+
+**** fingerprints narrow-down phase ( we have 272 samples )
+narrow downed to 34 fingerprint(s).
+
+  #1  0010-0010-1110-0011-1100-0010-1010-0101-1 1HE9Vb [ 6.859] 71   78.3%
+  #2  0010-0010-1110-0011-1100-0110-1010-0101-1 1HEA2d [ 3.775] 63   13.0%
+  #3  0010-0000-1110-0011-1100-0010-1010-0101-1 1CgZQZ [11.060] 94    8.7%
+
+Began brute-force loop. Please be patient.
+1HE9Vb -> 52d741f7
+processing time 00:18:04
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501 aed43da8 52d741f7
+======== 4th round ( 1st time )
+
+399 samples has been acquired
+242 fingerprints has been appeared
+11 favorable fingerprints has been extracted
+  #1  1001-1010-0010-0001-1001-0110-0111-0001-1 5e0HVz 0.129 [ 2.002] 33
+  #2  1101-1010-0011-0001-1001-0110-0111-0011-1 7zThg7 0.124 [ 1.942] 20
+  #3  1001-1010-0010-0000-1001-0110-0111-0011-1 5dzjPz 0.110 [ 1.596] 22
+  #4  1001-1010-0010-0001-1001-0110-0111-0011-1 5e0HW3 0.107 [ 0.718] 11
+  #5  1001-1000-0011-0001-1001-0110-0110-0011-0 5ZbUzW 0.127 [ 0.718] 19
+  #6  1001-1000-0111-0001-1001-1110-0110-0011-1 5aAiJj 0.087 [ 0.574] 16
+  #7  1001-1010-0011-0001-1001-0110-0111-0011-1 5e9555 0.111 [ 0.533] 6
+  #8  1001-1010-0011-0000-1001-0110-0111-0011-1 5e8Wz1 0.081 [ 0.466] 14
+  #9  1000-1110-0011-0100-1001-0101-1010-0100-1 5CvEmP 0.119 [ 0.455] 4
+  #10 1011-1110-0011-1110-1001-0101-1010-0100-1 6y0hhp 0.110 [ 0.392] 5
+  #11 1000-1110-1010-0000-1001-0101-1000-0100-1 5DsdKL 0.084 [ 0.197] 3
+
+**** fingerprints narrow-down phase ( we have 399 samples )
+unstable.
+
+
+======== 4th round ( 2nd time )
+
+33 samples has been acquired
+46 fingerprints has been appeared
+1 favorable fingerprints has been extracted
+  #1  0000-0000-1000-0000-0000-0010-0000-0000-0 018Omm 0.214 [ 2.079] 16
+
+**** fingerprints narrow-down phase ( we have 432 samples )
+unstable.
+
+
+======== 4th round ( 3rd time )
+
+1579 samples has been acquired
+456 fingerprints has been appeared
+10 favorable fingerprints has been extracted
+  #1  0011-1111-0100-1100-1000-0010-0101-0011-0 2JjuLe 0.118 [ 2.006] 65
+  #2  1010-1011-0011-1000-0000-0010-0000-1011-1 6Go3gl 0.071 [ 1.090] 34
+  #3  1010-1111-0010-1100-0100-0011-1000-1110-1 6PmlP3 0.076 [ 1.010] 50
+  #4  1010-1010-0011-1000-0000-0010-0000-1011-0 6EXGeE 0.082 [ 0.851] 19
+  #5  1010-1100-0011-0000-0100-0010-0000-1010-0 6J0aTE 0.124 [ 0.732] 8
+  #6  0010-1110-1010-1100-1001-1011-0001-1111-1 1hzJLr 0.111 [ 0.628] 6
+  #7  0000-1110-1010-1100-1001-1011-0001-1111-1 0XK03L 0.111 [ 0.571] 10
+  #8  1010-1111-0010-1100-0100-0010-1000-1110-1 6PmlGn 0.085 [ 0.483] 11
+  #9  1010-1011-0010-1100-0000-0010-0000-1010-0 6GhSVw 0.082 [ 0.369] 12
+  #10 0000-0111-1000-0100-1001-0110-0001-0111-0 0H4SBa 0.086 [ 0.188] 3
+
+**** fingerprints narrow-down phase ( we have 2011 samples )
+unstable.
+backward to previous round.
+processing time 02:12:42
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501 aed43da8
+======== 3rd round ( 1st time )
+
+182 samples has been acquired
+138 fingerprints has been appeared
+4 favorable fingerprints has been extracted
+  #1  0010-0000-1110-0011-1110-0110-1010-0010-0 1CgeDk 0.138 [ 2.059] 17
+  #2  0010-0110-1110-0010-1110-1110-1111-0101-0 1QIrTW 0.098 [ 0.218] 4
+  #3  0010-0001-1110-0010-1011-0110-0010-0101-1 1Ewmhn 0.090 [ 0.213] 4
+  #4  1011-0010-1110-0011-1111-0110-1011-0111-1 6YEAHv 0.085 [ 0.175] 3
+
+**** fingerprints narrow-down phase ( we have 454 samples )
+narrow downed to 16 fingerprint(s).
+
+  #1  0010-0010-1110-0011-1110-0110-1010-0111-1 1HEEIx [27.266] 224  70.2%
+  #2  0010-0000-1110-0011-1110-0110-1010-0111-1 1CgeDv [24.597] 232  23.8%
+  #3  0010-0010-1110-0011-1110-0110-1011-0111-1 1HEEJT [20.321] 190   6.0%
+
+fingerprint is not same as previous. ( 1HEEIx != 1CgeDk )
+
+
+======== 3rd round ( 2nd time )
+
+213 samples has been acquired
+150 fingerprints has been appeared
+6 favorable fingerprints has been extracted
+  #1  0010-0000-1110-0010-1110-0010-1010-0101-0 1Cg5ak 0.105 [ 2.126] 35
+  #2  0010-0000-0010-0010-1110-0010-1010-0100-0 1AyUoK 0.110 [ 1.187] 19
+  #3  0010-0000-1110-0010-1110-0110-1010-0101-1 1Cg67n 0.084 [ 0.642] 11
+  #4  0010-0000-0010-0010-1110-0010-1010-0000-0 1AyUoC 0.111 [ 0.579] 6
+  #5  0110-1010-0110-0110-1110-0010-1000-0101-0 3tcQRu 0.089 [ 0.406] 6
+  #6  0110-1011-0111-0110-1110-0110-1010-0111-1 3w21bb 0.083 [ 0.347] 6
+
+**** fingerprints narrow-down phase ( we have 667 samples )
+narrow downed to 9 fingerprint(s).
+
+  #1  0010-0000-1110-0011-1110-0110-1010-0111-1 1CgeDv [55.916] 431  53.1%
+  #2  0010-0000-1110-0011-1110-0110-1010-0101-1 1CgeDr [41.505] 343  24.0%
+  #3  0010-0010-1110-0011-1110-0110-1010-0111-1 1HEEIx [46.162] 339  22.9%
+
+fingerprint is not same as previous. ( 1CgeDv != 1HEEIx )
+backward to previous round.
+processing time 00:26:19
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501
+======== 2nd round ( 1st time )
+
+103 samples has been acquired
+95 fingerprints has been appeared
+7 favorable fingerprints has been extracted
+  #1  0100-1101-1001-1010-1001-1101-0110-0000-1 2qDw9J 0.133 [ 2.149] 25
+  #2  0100-0101-0001-1010-1001-1101-0110-0000-1 2WvDIv 0.111 [ 0.912] 13
+  #3  1100-1101-1001-1010-1001-1101-0110-0010-1 7WtBLR 0.116 [ 0.793] 9
+  #4  0100-1101-1001-1010-1001-1101-0110-0010-1 2qDw9N 0.106 [ 0.538] 10
+  #5  0100-0101-0001-1010-1000-0101-0110-0000-1 2WvA6j 0.119 [ 0.508] 5
+  #6  0100-0101-0001-1010-1001-1101-0110-1000-1 2WvDJB 0.062 [ 0.197] 5
+  #7  0100-0101-1001-1010-1001-1101-0110-0010-1 2Y3bpF 0.084 [ 0.188] 3
+
+**** fingerprints narrow-down phase ( we have 586 samples )
+narrow downed to 8 fingerprint(s).
+
+  #1  0100-0101-1001-1010-1000-1111-0110-0000-1 2Y3ZxZ [58.632] 409  74.1%
+  #2  0100-0111-1001-1010-1000-1111-0110-0000-1 2cbA2b [52.386] 392  18.5%
+  #3  0100-0101-1001-1010-1000-0111-0110-0000-1 2Y3YtV [58.537] 402   7.4%
+
+fingerprint is not same as previous. ( 2Y3ZxZ != 2qDw9J )
+backward to previous round.
+processing time 00:06:56
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+======== 1st round ( 1st time )
+
+90 samples has been acquired
+75 fingerprints has been appeared
+5 favorable fingerprints has been extracted
+  #1  0000-0000-1101-0011-0000-0100-0001-1000-0 01s3BQ 0.152 [ 2.004] 18
+  #2  0000-0000-1101-0011-0000-0100-0001-1011-0 01s3BW 0.115 [ 0.414] 6
+  #3  1010-0010-1101-0011-0000-0100-0001-1010-0 5xkBl6 0.085 [ 0.287] 4
+  #4  0000-0000-1001-0011-0000-0100-0101-1000-0 01IqxM 0.095 [ 0.257] 3
+  #5  0010-0010-1101-0011-0000-0100-0001-1010-0 1H4wZ2 0.103 [ 0.240] 4
+
+**** fingerprints narrow-down phase ( we have 601 samples )
+narrow downed to 2 fingerprint(s).
+
+  #1  0000-0100-1101-0011-1000-0100-0101-1011-0 0AxUQg [132.740] 586  98.0%
+  #2  0000-0100-1101-0011-1001-0100-0101-1011-0 0AxWYo [66.776] 452   2.0%
+
+fingerprint is not same as previous. ( 0AxUQg != 01s3BQ )
+
+
+======== 1st round ( 2nd time )
+
+258 samples has been acquired
+143 fingerprints has been appeared
+5 favorable fingerprints has been extracted
+  #1  0000-0110-1101-0011-1000-0100-0101-1011-0 0FV4Vi 0.154 [ 2.254] 33
+  #2  0010-0110-1111-0011-1010-0111-0111-1111-0 1QS3cU 0.116 [ 1.071] 12
+  #3  0010-0110-1111-0011-1010-0100-0111-1111-0 1QS3Di 0.103 [ 1.012] 28
+  #4  0000-0110-1101-0011-1010-0100-0111-1111-0 0FV8n8 0.107 [ 0.923] 17
+  #5  0000-0110-0100-0001-0000-0001-0101-0000-0 0ECUm8 0.135 [ 0.702] 7
+
+**** fingerprints narrow-down phase ( we have 859 samples )
+narrow downed to 1 fingerprint(s).
+
+  #1  0000-0100-1101-0011-1000-0100-0101-1011-0 0AxUQg [248.404] 972 100.0%
+
+0AxUQg -> 3f897501 (cached)
+processing time 00:23:17
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501
+======== 2nd round ( 1st time )
+
+190 samples has been acquired
+128 fingerprints has been appeared
+7 favorable fingerprints has been extracted
+  #1  0110-0111-1001-1110-0001-1111-0111-0000-1 3nIQoz 0.106 [ 2.008] 56
+  #2  0100-0100-0001-1000-0000-0110-0011-1000-0 2Uczw0 0.120 [ 1.015] 10
+  #3  0100-0110-1001-1000-0000-0110-0011-1000-0 2aIyXI 0.107 [ 0.470] 5
+  #4  0100-0110-1001-1000-0000-0111-0011-1000-0 2aIyfY 0.109 [ 0.434] 10
+  #5  0101-0110-0101-1000-0000-0111-0011-0000-0 3A4R3Q 0.117 [ 0.422] 4
+  #6  0100-0110-1001-1100-0000-0111-0011-1000-0 2aLB3o 0.103 [ 0.259] 4
+  #7  0110-0111-1001-1110-0001-1111-0110-0000-1 3nIQoT 0.072 [ 0.221] 6
+
+**** fingerprints narrow-down phase ( we have 190 samples )
+unstable.
+
+
+======== 2nd round ( 2nd time )
+
+257 samples has been acquired
+120 fingerprints has been appeared
+3 favorable fingerprints has been extracted
+  #1  0100-0111-1001-1010-1000-1111-0111-0000-1 2cbA37 0.157 [ 2.186] 22
+  #2  0100-0111-1000-1010-1100-1111-0110-0000-1 2cSV05 0.096 [ 0.676] 25
+  #3  0100-0111-1000-1010-1000-1111-0110-0000-0 2cSMTY 0.074 [ 0.510] 16
+
+**** fingerprints narrow-down phase ( we have 447 samples )
+unstable.
+
+
+======== 2nd round ( 3rd time )
+
+175 samples has been acquired
+114 fingerprints has been appeared
+6 favorable fingerprints has been extracted
+  #1  0100-0111-1001-0010-1000-1110-0110-0000-0 2cWl7o 0.118 [ 2.046] 31
+  #2  0100-0111-1001-0010-1000-1110-0110-1000-0 2cWl84 0.100 [ 1.375] 39
+  #3  0100-0111-1001-1010-1000-1110-0110-1000-0 2cb9ua 0.103 [ 1.271] 17
+  #4  0100-0001-1001-0010-1000-1110-0110-0000-0 2Ou0si 0.104 [ 0.995] 16
+  #5  0110-1010-1000-1001-1000-1100-1110-1000-0 3tvUTA 0.109 [ 0.229] 3
+  #6  0110-1111-1001-1101-1100-1100-1110-1000-1 45Sa9Z 0.102 [ 0.215] 3
+
+**** fingerprints narrow-down phase ( we have 622 samples )
+unstable.
+backward to previous round.
+processing time 00:41:13
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+======== 1st round ( 1st time )
+
+115 samples has been acquired
+86 fingerprints has been appeared
+6 favorable fingerprints has been extracted
+  #1  0000-0000-1000-0011-1000-0100-0101-0101-0 01AKRG 0.149 [ 2.024] 19
+  #2  0000-0000-1100-0011-1100-0100-0101-1111-0 01jfEE 0.190 [ 1.584] 18
+  #3  0000-0000-1100-0011-1000-0100-0101-0101-0 01jWhO 0.123 [ 1.090] 13
+  #4  0000-0000-1100-0011-1000-0100-0101-1101-0 01jWhe 0.139 [ 1.025] 12
+  #5  0000-0000-1110-0011-1000-0100-0101-1101-0 0217pi 0.087 [ 0.631] 9
+  #6  0000-0000-0000-0011-1000-0000-0100-1111-0 001vNm 0.137 [ 0.300] 4
+
+**** fingerprints narrow-down phase ( we have 974 samples )
+narrow downed to 1 fingerprint(s).
+
+  #1  0000-0100-1101-0011-1000-0100-0101-1011-0 0AxUQg [284.530] 1143 100.0%
+
+fingerprint is not same as previous. ( 0AxUQg != 01AKRG )
+
+
+======== 1st round ( 2nd time )
+
+126 samples has been acquired
+98 fingerprints has been appeared
+3 favorable fingerprints has been extracted
+  #1  0000-0101-1101-0011-1010-0100-0101-1011-0 0DELjS 0.122 [ 2.071] 23
+  #2  0000-0000-0101-0011-1001-0100-0000-0011-0 00jxpe 0.185 [ 1.913] 13
+  #3  0000-0100-0100-0011-1000-0000-0000-0011-0 09gHlW 0.121 [ 0.375] 4
+
+**** fingerprints narrow-down phase ( we have 1100 samples )
+narrow downed to 1 fingerprint(s).
+
+  #1  0000-0100-1101-0011-1000-0100-0101-1011-0 0AxUQg [413.087] 1417 100.0%
+
+0AxUQg -> 3f897501 (cached)
+processing time 00:16:23
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501
+======== 2nd round ( 1st time )
+
+180 samples has been acquired
+118 fingerprints has been appeared
+6 favorable fingerprints has been extracted
+  #1  0100-0111-1000-1010-1000-1111-0110-0000-0 2cSMTY 0.151 [ 2.176] 30
+  #2  0000-0111-1000-1010-1000-1111-0110-0000-0 0H7jsW 0.096 [ 1.032] 14
+  #3  0100-0111-1100-1010-1010-1111-1111-0000-1 2d1d4b 0.111 [ 0.580] 12
+  #4  0110-1111-1001-1010-1011-1111-1111-1010-1 45Qu8b 0.174 [ 0.484] 3
+  #5  0100-0111-1000-1010-1000-1111-1110-0000-0 2cSMXg 0.100 [ 0.478] 10
+  #6  0000-0111-1000-1010-1000-1110-0110-0000-0 0H7jkG 0.084 [ 0.397] 5
+
+**** fingerprints narrow-down phase ( we have 180 samples )
+narrow downed to 16 fingerprint(s).
+
+  #1  0100-0111-1000-1010-1000-1111-0110-0000-0 2cSMTY [ 7.082] 61   81.9%
+  #2  0100-0111-1000-1011-1000-1111-0110-0000-0 2cSuZc [ 4.888] 51    9.6%
+  #3  0100-0111-1000-1010-1000-1111-1110-0000-0 2cSMXg [ 8.034] 81    8.4%
+
+Began brute-force loop. Please be patient.
+2cSMTY -> failed
+
+
+======== 2nd round ( 2nd time )
+
+271 samples has been acquired
+168 fingerprints has been appeared
+4 favorable fingerprints has been extracted
+  #1  0100-0111-1001-1010-1000-1101-0110-0100-1 2cb9mD 0.101 [ 2.038] 34
+  #2  1101-0111-1001-0111-1101-1101-0111-0110-1 7tZZzZ 0.104 [ 0.646] 7
+  #3  0101-0111-1001-1010-1100-1101-0110-0110-1 3Cvwx3 0.095 [ 0.446] 10
+  #4  0100-0111-1001-0011-0001-0101-0011-1110-1 2cX35Z 0.057 [ 0.158] 3
+
+**** fingerprints narrow-down phase ( we have 451 samples )
+narrow downed to 7 fingerprint(s).
+
+  #1  0100-0111-1001-1010-1000-1111-0110-0000-1 2cbA2b [45.305] 282  72.8%
+  #2  0100-0111-1001-1010-1000-1101-0110-0000-1 2cb9m5 [47.456] 316  25.0%
+  #3  0100-0111-1000-1010-1000-1101-0110-0000-1 2cSMD3 [32.035] 204   2.2%
+
+fingerprint is not same as previous. ( 2cbA2b != 2cSMTY )
+
+
+======== 2nd round ( 3rd time )
+
+161 samples has been acquired
+120 fingerprints has been appeared
+7 favorable fingerprints has been extracted
+  #1  0100-0111-1001-1010-1000-1111-0110-0000-1 2cbA2b 0.119 [ 2.115] 33
+  #2  0100-1111-1001-1010-1010-1111-0110-1000-1 2ulYdF 0.133 [ 1.788] 22
+  #3  0101-1111-1001-1010-1010-1111-0110-1000-1 3V6DHV 0.116 [ 0.448] 5
+  #4  0100-1110-1001-1000-1010-1110-0110-0000-1 2sTfG5 0.085 [ 0.416] 9
+  #5  0100-0110-1001-1010-1000-0110-0110-0000-1 2aKLnl 0.093 [ 0.341] 4
+  #6  0100-1111-1001-1010-1000-1111-0110-0001-1 2ulUMl 0.078 [ 0.290] 5
+  #7  0100-0111-1001-1010-1000-0111-0110-0000-1 2cb8yX 0.084 [ 0.258] 5
+
+**** fingerprints narrow-down phase ( we have 612 samples )
+narrow downed to 4 fingerprint(s).
+
+  #1  0100-0111-1001-1010-1000-1111-0110-0000-1 2cbA2b [120.835] 529  91.3%
+  #2  0100-0111-1001-1010-1000-1101-0110-0000-1 2cb9m5 [79.535] 485   7.8%
+  #3  0100-0111-1001-1010-1000-1101-1110-0000-1 2cb9qD [59.364] 332   1.0%
+
+2cbA2b -> aed43da8 (cached)
+processing time 00:40:45
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501 aed43da8
+======== 3rd round ( 1st time )
+
+190 samples has been acquired
+116 fingerprints has been appeared
+7 favorable fingerprints has been extracted
+  #1  0010-0001-1110-0111-1110-0110-1010-0111-1 1Ezdeh 0.154 [ 2.216] 20
+  #2  0010-1001-1010-1111-1111-0010-1011-0110-1 1WfC6n 0.102 [ 0.546] 10
+  #3  0010-1001-1010-1111-1111-0110-1011-0010-1 1WfCdh 0.106 [ 0.444] 7
+  #4  0010-0001-1010-0111-1100-0110-1000-0111-1 1EQN7H 0.090 [ 0.370] 13
+  #5  0010-1001-1010-1111-1111-0010-1001-0010-1 1WfC5d 0.095 [ 0.280] 3
+  #6  0010-0101-1010-0111-1100-0010-1000-0110-1 1NVWkH 0.064 [ 0.201] 5
+  #7  0000-0001-1010-0101-1100-0010-1000-0110-0 03jx5Y 0.073 [ 0.185] 3
+
+**** fingerprints narrow-down phase ( we have 190 samples )
+narrow downed to 18 fingerprint(s).
+
+  #1  0010-0001-1110-0111-1110-0110-1010-0111-1 1Ezdeh [ 4.309] 43   94.2%
+  #2  0010-0001-1110-0111-1100-0110-1010-0111-1 1EzZOR [ 5.033] 64    3.5%
+  #3  0010-0001-1110-0111-1110-0010-1010-0111-1 1Ezd7f [ 5.836] 58    2.3%
+
+Began brute-force loop. Please be patient.
+1Ezdeh -> failed
+
+
+======== 3rd round ( 2nd time )
+
+115 samples has been acquired
+98 fingerprints has been appeared
+4 favorable fingerprints has been extracted
+  #1  0010-0000-0110-0111-0110-0110-0010-0111-1 1BaAyl 0.147 [ 2.028] 27
+  #2  0010-0000-0110-0111-0010-0110-0010-0111-1 1Ba2SF 0.106 [ 0.559] 10
+  #3  0111-1000-1110-0111-0010-0110-1011-1111-1 4QY2cp 0.098 [ 0.399] 6
+  #4  0111-1000-1110-0111-0110-0111-1110-1111-1 4QYBJ9 0.131 [ 0.340] 3
+
+**** fingerprints narrow-down phase ( we have 305 samples )
+narrow downed to 21 fingerprint(s).
+
+  #1  0010-0000-1110-0111-0110-0110-1010-0111-1 1CiZZ9 [16.069] 144  81.2%
+  #2  0010-0000-1110-0111-1110-0110-1010-0111-1 1CiqcB [12.338] 133  15.3%
+  #3  0010-0000-1110-0111-0110-0110-1010-0011-1 1CiZZ1 [ 9.072] 93    3.5%
+
+fingerprint is not same as previous. ( 1CiZZ9 != 1Ezdeh )
+
+
+======== 3rd round ( 3rd time )
+
+312 samples has been acquired
+106 fingerprints has been appeared
+6 favorable fingerprints has been extracted
+  #1  0010-0000-1110-0011-1110-0110-1110-0111-1 1CgeFz 0.137 [ 2.106] 36
+  #2  0010-1000-1110-0011-1110-0100-1011-1111-1 1UqyIJ 0.094 [ 1.246] 36
+  #3  0010-0000-1110-0011-1110-0110-1010-0101-1 1CgeDr 0.107 [ 1.181] 40
+  #4  1010-1000-1110-0011-1110-0110-1011-1111-1 6BWDkt 0.099 [ 0.898] 15
+  #5  0010-1000-1110-0011-1110-0110-1011-0111-1 1UqyYZ 0.132 [ 0.586] 24
+  #6  0010-1000-1110-0011-1100-0100-1011-0101-1 1Uqu1j 0.088 [ 0.217] 4
+
+**** fingerprints narrow-down phase ( we have 617 samples )
+narrow downed to 3 fingerprint(s).
+
+  #1  0010-0000-1110-0111-1110-0110-1010-0111-1 1CiqcB [80.568] 489  72.7%
+  #2  0010-0000-1110-0011-1110-0110-1010-0111-1 1CgeDv [74.937] 492  25.3%
+  #3  0010-0000-1110-0011-0110-0110-1010-0111-1 1CgNAt [27.627] 208   2.0%
+
+fingerprint is not same as previous. ( 1CiqcB != 1CiZZ9 )
+backward to previous round.
+processing time 00:41:03
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+# subkey: 3f897501
+======== 2nd round ( 1st time )
+
+123 samples has been acquired
+84 fingerprints has been appeared
+4 favorable fingerprints has been extracted
+  #1  0000-0001-1001-1010-1000-1111-0010-0000-0 03dnAO 0.118 [ 2.061] 24
+  #2  0000-0001-1011-1010-1000-1111-0010-0000-0 03vOIS 0.114 [ 1.877] 24
+  #3  0100-0001-1001-1010-1000-1111-0110-0000-0 2OyPnU 0.140 [ 1.233] 19
+  #4  0000-0001-0011-1010-1000-1111-0010-0000-0 02mzmC 0.068 [ 0.139] 3
+
+**** fingerprints narrow-down phase ( we have 735 samples )
+narrow downed to 2 fingerprint(s).
+
+  #1  0100-0111-1001-1010-1000-1111-0110-0000-1 2cbA2b [216.378] 801  99.0%
+  #2  0100-0111-1001-1010-1000-1101-0110-0000-1 2cb9m5 [98.347] 604   1.0%
+
+fingerprint is not same as previous. ( 2cbA2b != 03dnAO )
+backward to previous round.
+processing time 00:08:17
+
+
+Command Line: -C 0
+Performance Frequency: 2298 MHz (0.435161 ns)
+Card Reader: Identiv uTrust 2700 R Smart Card Reader 0
+Card ID: 0000-3510-1252-5714-7073 [M003]
+Command: EMM protocol=00 n_blocks=13  transmit 1 times per R-test
+======== 1st round ( 1st time )
+
+214 samples has been acquired
+119 fingerprints has been appeared
+8 favorable fingerprints has been extracted
+  #1  0000-0100-1101-0111-1000-0100-0101-1011-0 0Azgow 0.118 [ 2.109] 46
+  #2  0000-1110-1101-0111-1000-0100-0101-1011-0 0XhbE6 0.121 [ 1.765] 19
+  #3  0000-0100-1001-0111-1000-0100-0001-1001-0 0AQUWg 0.110 [ 1.210] 16
+  #4  1000-1100-1101-0111-1100-0100-0111-1011-0 59pOsg 0.140 [ 0.894] 15
+  #5  0000-1100-1101-0111-1000-0100-0101-1011-0 0TA194 0.075 [ 0.663] 20
+  #6  0001-0100-1101-0011-0101-0100-0111-1011-0 0lI2ha 0.104 [ 0.440] 6
+  #7  0000-0100-1001-0111-1000-0100-0111-1011-0 0AQUZq 0.082 [ 0.328] 5
+  #8  0000-1100-1001-0111-1000-0100-0101-1011-0 0Saosw 0.078 [ 0.196] 4
+
+**** fingerprints narrow-down phase ( we have 1314 samples )
+narrow downed to 1 fingerprint(s).
+
+  #1  0000-0100-1101-0011-1000-0100-0101-1011-0 0AxUQg [580.063] 1855 100.0%
+
+fingerprint is not same as previous. ( 0AxUQg != 0Azgow )
+
+
+======== 1st round ( 2nd time )
